@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { HINT_LEVELS, levelAt, levelReached } from "./hintLevels";
+import { HINT_LEVELS, HINT_STAR_COST, levelAt, levelReached, starCostLabel } from "./hintLevels";
 
 describe("hint levels", () => {
   it("has three levels in the order they are revealed, numbered 1 to 3", () => {
@@ -23,5 +23,14 @@ describe("hint levels", () => {
     expect(levelReached(0)).toBeNull();
     expect(levelReached(2).key).toBe("clue");
     expect(levelReached(9).key).toBe("walkthrough");
+  });
+  it("costs 1, 2 and 4 stars, like the hints API", () => {
+    expect(HINT_LEVELS.map((l) => HINT_STAR_COST[l.id])).toEqual([1, 2, 4]);
+  });
+  it("words the cost for the reveal button, and says nothing when it is free", () => {
+    expect(starCostLabel(1)).toBe("\u22121 star");
+    expect(starCostLabel(4)).toBe("\u22124 stars");
+    expect(starCostLabel(0)).toBe("");
+    expect(starCostLabel(undefined)).toBe("");
   });
 });

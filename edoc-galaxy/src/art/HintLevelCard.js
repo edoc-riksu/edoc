@@ -23,7 +23,7 @@ export function Pips({ n }) {
 
 /**
  * One hint level in the companion panel. `state` is "locked" (an earlier hint comes first), "ready" (can be revealed now)
- * or "revealed". `text` is the hint itself once revealed; `cost` is shown on the reveal button (e.g. "-10 hull").
+ * or "revealed". `text` is the hint itself once revealed; `cost` is shown on the reveal button (e.g. from `starCostLabel(cost.stars)`: "−2 stars").
  */
 export default function HintLevelCard({ index, state, text, cost, onReveal }) {
   const level = levelAt(index);
