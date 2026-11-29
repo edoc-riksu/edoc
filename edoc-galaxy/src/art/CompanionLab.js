@@ -3,7 +3,7 @@
 import { useState } from "react";
 import BoltAvatar, { useBoltState } from "./BoltAvatar";
 import HintLevelCard from "./HintLevelCard";
-import { HINT_LEVELS } from "./hintLevels";
+import { HINT_LEVELS, HINT_STAR_COST, starCostLabel } from "./hintLevels";
 import "./companion.css";
 
 const HINTS = [
@@ -11,7 +11,6 @@ const HINTS = [
   "int(input()) reads one whole number. Do it twice, then add the two values together.",
   "a = int(input()), b = int(input()), then print(a + b)."
 ];
-const COST = 10;
 
 /** Review page for Bolt: the animated avatar in its states, and the three hint levels, in a panel shaped like the console's. */
 export default function CompanionLab() {
@@ -59,11 +58,11 @@ export default function CompanionLab() {
               index={i}
               state={revealed > i ? "revealed" : revealed === i ? "ready" : "locked"}
               text={HINTS[i]}
-              cost={`−${COST} hull`}
+              cost={starCostLabel(HINT_STAR_COST[lv.id])}
               onReveal={() => setRevealed(i + 1)}
             />
           ))}
-          <p className="cm-foot">Hints used: {revealed} of 3 · −{COST} hull each</p>
+          <p className="cm-foot">Hints used: {revealed} of 3 · {HINT_LEVELS.map((lv) => starCostLabel(HINT_STAR_COST[lv.id])).join(", ")}</p>
         </aside>
       </div>
     </section>

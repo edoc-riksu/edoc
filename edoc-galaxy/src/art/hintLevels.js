@@ -14,6 +14,18 @@ export const HINT_LEVELS = [
   { id: 3, key: "walkthrough", name: "Walkthrough", pips: 3, color: "#ff8f7a", rgb: "255,143,122", icon: "triangle", blurb: "Shows the way, nearly the whole answer." }
 ];
 
+/**
+ * What each level costs, in stars, as the hints API reports it (`cost.stars`: 1, 2 and 4, agreed on plan Day 37). Asking for a
+ * level the player already has is free, and the API reports 0 for it.
+ */
+export const HINT_STAR_COST = { 1: 1, 2: 2, 3: 4 };
+
+/** The label for the reveal button: "−1 star", "−4 stars". Nothing when it is free or unknown. */
+export function starCostLabel(stars) {
+  if (!Number.isInteger(stars) || stars <= 0) return "";
+  return `\u2212${stars} ${stars === 1 ? "star" : "stars"}`;
+}
+
 /** The level for a 0-based index (the order hints are revealed in), or null. */
 export const levelAt = (i) => HINT_LEVELS[i] || null;
 
