@@ -24,6 +24,7 @@ model User {
   progress      Progress[]
   attempts      Attempt[]
   completions   Completion[]
+  hintSpends    HintSpend[]
 
   @@map("users")
 }
@@ -51,6 +52,27 @@ model Completion {
 
   @@unique([userId, moduleSlug])
   @@map("completions")
+}
+
+// Stars a pilot has spent on Bolt's hints (plan Day 37: hint 1 costs 1 star,
+// hint 2 costs 2, hint 3 costs 4). One row per pilot, encounter and level,
+// written when that level is first given, so asking a level again is free and
+// the same level can never be charged twice. A pilot's star balance is the
+// stars earned (best rating per encounter) minus the sum of `stars` here; the
+// hints route never lets it go below 0 (src/lib/server/hintStars.js).
+// `encounterId` is a plain string, like Attempt.encounterId, so a re-seed of
+// the encounter index never deletes it.
+model HintSpend {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encounterId String
+  level       Int      @db.SmallInt
+  stars       Int      @db.SmallInt
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, encounterId, level])
+  @@map("hint_spends")
 }
 
 // One row per sector a pilot has made progress in. `sectorId` is the
