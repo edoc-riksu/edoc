@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { User } from "lucide-react";
 import SurfaceScene from "../../art/SurfaceScene";
+import SurfaceExplorer from "./SurfaceExplorer";
 import Button from "../../ui/Button";
 import HullBar from "../../ui/HullBar";
 import { severityFor } from "../../art/lander";
@@ -34,9 +35,11 @@ export default function SurfaceScreen({ planetId, planetName, hull }) {
 
   useEffect(() => {
     try {
-      const s = { sound: true, motion: "full", ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null") || {}) };
-      setSoundEnabled(s.sound);
-      setReduced(s.motion === "reduced");
+      // what the pilot chose in Settings wins; with no choice saved, the system's reduced-motion setting decides
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null") || {};
+      const os = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      setSoundEnabled(saved.sound ?? true);
+      setReduced(saved.motion ? saved.motion === "reduced" : os);
     } catch {}
   }, []);
 
@@ -69,6 +72,7 @@ export default function SurfaceScreen({ planetId, planetName, hull }) {
       <div className="ap-scene">
         <SurfaceScene severity={sev} calm={reduced} onHover={(o) => { setLit(o); if (o) sfx.hover(); }} onPick={() => { sfx.select(); say(`${w.ship} Hull at ${Math.round(hull)}%.`); }} />
       </div>
+      <SurfaceExplorer calm={reduced} />
 
       <header className="ap-top">
         <nav className="ap-crumb" aria-label="Where you are">

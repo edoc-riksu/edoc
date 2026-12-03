@@ -1,4 +1,9 @@
+import { indexCache } from "./readCache";
 import { db } from "../db";
+import { completionSnapshot } from "./completion.mjs";
+import { masterySummary } from "./mastery";
+import { moduleProgress, recentAttempts, starTotals } from "./profileSummary";
+import { starBalance } from "./hintStars";
 
 // Progress.sectorId is a planet id (e.g. "python" - matches Module.planetId
 // and the galaxy map's PLANETS ids in src/galaxy/layout.js). `level` is how
@@ -27,10 +32,36 @@ export async function recordAcceptedAttempt(userId, encounterId) {
   );
   const level = solvedEncounterIds.filter((a) => planetEncounterIds.has(a.encounterId)).length;
 
-  return db.progress.upsert({
+  const progress = await db.progress.upsert({
     where: { userId_sectorId: { userId, sectorId: planetId } },
     update: { level },
     create: { userId, sectorId: planetId, level }
+  });
+
+  await recordModuleCompletion(userId, encounter.module);
+  return progress;
+}
+
+/**
+ * Plan Day 29: once every encounter in the module is solved, save the
+ * certificate data for it (see the Completion model). Written once: a later
+ * call for an already-completed module leaves the first record untouched.
+ */
+export async function recordModuleCompletion(userId, module_) {
+  const encounters = await db.encounter.findMany({ where: { moduleId: module_.id }, select: { id: true } });
+  const encounterIds = encounters.map((e) => e.id);
+  const attempts = await db.attempt.findMany({
+    where: { userId, encounterId: { in: encounterIds } },
+    select: { encounterId: true, verdict: true, hintsUsed: true, elapsedMs: true, createdAt: true }
+  });
+
+  const snapshot = completionSnapshot(encounterIds, attempts);
+  if (!snapshot) return null;
+
+  return db.completion.upsert({
+    where: { userId_moduleSlug: { userId, moduleSlug: module_.slug } },
+    update: {},
+    create: { userId, moduleSlug: module_.slug, planetId: module_.planetId, ...snapshot }
   });
 }
 
@@ -89,7 +120,9 @@ export async function getModuleProgress(userId, slug) {
  * called directly to equip it early.
  */
 export async function hasCompletedAnyModule(userId) {
-  const modules = await db.module.findMany({ select: { id: true }, include: { encounters: { select: { id: true } } } });
+  // `select` only: Prisma refuses a query that has both `select` and
+  // `include`, which made equipping the suit fail for everyone (plan Day 47).
+  const modules = await db.module.findMany({ select: { id: true, encounters: { select: { id: true } } } });
 
   for (const m of modules) {
     if (m.encounters.length === 0) continue;
@@ -112,10 +145,14 @@ export async function hasCompletedAnyModule(userId) {
  * any encounter directly regardless of this flag.
  */
 export async function getModuleLockState(userId) {
-  const modules = await db.module.findMany({
-    orderBy: [{ planetId: "asc" }, { order: "asc" }],
-    include: { encounters: { select: { id: true } } }
-  });
+  // Every module request asks for this, so the module list itself comes from
+  // the shared index cache (plan Day 39); the player's solves never do.
+  const modules = await indexCache.get("lock-modules", () =>
+    db.module.findMany({
+      orderBy: [{ planetId: "asc" }, { order: "asc" }],
+      include: { encounters: { select: { id: true } } }
+    })
+  );
 
   const solved = userId
     ? new Set(
@@ -186,19 +223,31 @@ export async function getConceptMastery(userId) {
 
 /** Real numbers for the pilot profile screen - plan Day 18. */
 export async function getProfileStats(userId) {
-  const [totalAttempts, allAttempts, solvedGroups, progress, concepts, hintsUsedSum, elapsedMsSum] = await Promise.all([
+  const [totalAttempts, allAttempts, solvedGroups, progress, concepts, hintsUsedSum, elapsedMsSum, modulesCompleted, modules, completions, hintStarsSum] = await Promise.all([
     db.attempt.count({ where: { userId } }),
     // Ordered oldest-first per encounter so the first entry seen for each
     // encounterId below is that encounter's actual first attempt.
-    db.attempt.findMany({ where: { userId }, select: { encounterId: true, verdict: true }, orderBy: { createdAt: "asc" } }),
+    db.attempt.findMany({
+      where: { userId },
+      select: { encounterId: true, verdict: true, stars: true, createdAt: true },
+      orderBy: { createdAt: "asc" }
+    }),
     db.attempt.findMany({ where: { userId, verdict: "ACCEPTED" }, select: { encounterId: true }, distinct: ["encounterId"] }),
     db.progress.findMany({ where: { userId }, select: { sectorId: true, level: true } }),
     getConceptMastery(userId),
     db.attempt.aggregate({ where: { userId }, _sum: { hintsUsed: true } }),
-    db.attempt.aggregate({ where: { userId }, _sum: { elapsedMs: true } })
+    db.attempt.aggregate({ where: { userId }, _sum: { elapsedMs: true } }),
+    db.completion.count({ where: { userId } }),
+    db.module.findMany({
+      orderBy: [{ planetId: "asc" }, { order: "asc" }],
+      include: { encounters: { select: { id: true, title: true }, orderBy: { order: "asc" } } }
+    }),
+    db.completion.findMany({ where: { userId }, select: { moduleSlug: true, completedAt: true } }),
+    db.hintSpend.aggregate({ where: { userId }, _sum: { stars: true } })
   ]);
 
   const encountersSolved = solvedGroups.length;
+  const titleById = new Map(modules.flatMap((m) => m.encounters.map((e) => [e.id, e.title])));
 
   // First-attempt rate: of the encounters this pilot has ever attempted,
   // what fraction were solved on that very first try (not just eventually).
@@ -215,7 +264,20 @@ export async function getProfileStats(userId) {
     firstAttemptRate: attemptedCount === 0 ? null : Math.round((firstTryAccepted / attemptedCount) * 100) / 100,
     planets: progress.map((p) => ({ planetId: p.sectorId, level: p.level })),
     concepts,
+    // Plan Day 30: the same concepts grouped for dashboards.
+    mastery: masterySummary(concepts),
+    modulesCompleted,
     hintsUsed: hintsUsedSum._sum.hintsUsed ?? 0,
-    timeCodingMs: elapsedMsSum._sum.elapsedMs ?? 0
+    timeCodingMs: elapsedMsSum._sum.elapsedMs ?? 0,
+    // Plan Day 36: per-module progress (so the screen needs no request per
+    // module), stars earned from the saved ratings, and the latest attempts.
+    modules: moduleProgress(modules, new Set(solvedGroups.map((g) => g.encounterId)), completions),
+    // Plan Day 37: `spent` on hints and the `balance` left to spend.
+    stars: withHintSpending(starTotals(allAttempts, titleById.size), hintStarsSum._sum.stars ?? 0),
+    recentAttempts: recentAttempts(allAttempts, titleById)
   };
+}
+
+function withHintSpending(totals, spent) {
+  return { ...totals, spent, balance: starBalance(totals.earned, spent) };
 }

@@ -41,5 +41,5 @@ export default async function ApproachPage({ params, searchParams }) {
   if (!a) notFound();
   const q = Number((await searchParams)?.e);
   const start = Number.isFinite(q) && q >= 1 ? q - 1 : await firstUnsolvedIndex(a.encounters);
-  return <ApproachScreen planetId={id} planetName={a.name} encounters={a.encounters} hull={100} start={start} />;
+  return <ApproachScreen planetId={id} planetName={a.name} encounters={a.encounters} hull={100} start={start} moduleSlug={a.moduleSlug} />;
 }

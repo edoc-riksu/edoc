@@ -1,3 +1,4 @@
+import asyncio
 import time
 
 import httpx
@@ -30,16 +31,92 @@ class PistonClient:
         base_url: str,
         request_timeout_seconds: float = 15.0,
         http_client: httpx.AsyncClient | None = None,
+        max_concurrent: int = 8,
+        queue_wait_timeout_seconds: float = 20.0,
     ) -> None:
+        # Piston runs on one small VM. Without a cap, a burst of submissions
+        # would all hit it at once and every one of them would time out. Above
+        # the cap, a run waits for a free slot, and if none frees up in time it
+        # fails fast as "Piston unavailable" (a SYSTEM_ERROR, never a wrong
+        # answer) so the player can simply try again.
+        if max_concurrent < 1:
+            raise ValueError("max_concurrent must be at least 1")
+        self._slots = asyncio.Semaphore(max_concurrent)
+        self._max_concurrent = max_concurrent
+        self._in_use = 0
+        self._queue_wait_timeout_seconds = queue_wait_timeout_seconds
         self._base_url = base_url.rstrip("/")
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=request_timeout_seconds)
+
+    @property
+    def max_concurrent(self) -> int:
+        return self._max_concurrent
+
+    @property
+    def in_use(self) -> int:
+        """How many runs are in Piston right now (not counting the ones still waiting for a slot)."""
+        return self._in_use
+
+    async def runtimes(self, timeout_seconds: float = 2.0) -> list[dict]:
+        """What Piston has installed. A quick probe for the readiness check: it
+        never waits for a run slot, and it fails fast. Raises PistonUnavailableError
+        when Piston cannot be reached or answers with something we can't read."""
+        try:
+            response = await self._client.get(
+                f"{self._base_url}/api/v2/runtimes", timeout=timeout_seconds
+            )
+        except httpx.TransportError as exc:  # includes every kind of timeout
+            raise PistonUnavailableError("Could not reach Piston") from exc
+        if response.status_code != 200:
+            raise PistonUnavailableError(f"Piston returned status {response.status_code}")
+        try:
+            body = response.json()
+        except ValueError as exc:
+            raise PistonUnavailableError("Unexpected Piston response shape") from exc
+        if not isinstance(body, list):
+            raise PistonUnavailableError("Unexpected Piston response shape")
+        return [item for item in body if isinstance(item, dict)]
 
     async def aclose(self) -> None:
         if self._owns_client:
             await self._client.aclose()
 
     async def execute(
+        self,
+        *,
+        language: str,
+        version: str,
+        code: str,
+        stdin: str = "",
+        timeout_ms: int = 2000,
+        memory_limit_bytes: int | None = None,
+    ) -> ExecutionResult:
+        try:
+            await asyncio.wait_for(
+                self._slots.acquire(), timeout=self._queue_wait_timeout_seconds
+            )
+        except asyncio.TimeoutError as exc:
+            logger.error(
+                "execution queue is full: waited %.0f s for a free slot",
+                self._queue_wait_timeout_seconds,
+            )
+            raise PistonUnavailableError("Execution queue is full") from exc
+        self._in_use += 1
+        try:
+            return await self._execute(
+                language=language,
+                version=version,
+                code=code,
+                stdin=stdin,
+                timeout_ms=timeout_ms,
+                memory_limit_bytes=memory_limit_bytes,
+            )
+        finally:
+            self._in_use -= 1
+            self._slots.release()
+
+    async def _execute(
         self,
         *,
         language: str,
@@ -67,9 +144,12 @@ class PistonClient:
         except httpx.TimeoutException as exc:
             logger.error("piston request timed out: %s", exc)
             raise PistonUnavailableError("Piston request timed out") from exc
-        except httpx.ConnectError as exc:
-            logger.error("could not connect to piston at %s: %s", self._base_url, exc)
-            raise PistonUnavailableError("Could not connect to Piston") from exc
+        except httpx.TransportError as exc:
+            # Every other way the connection can fail: refused, reset, closed
+            # by Piston mid-request (a restart), broken pipe. None of these may
+            # escape as an HTTP 500.
+            logger.error("could not reach piston at %s: %s", self._base_url, exc)
+            raise PistonUnavailableError("Could not reach Piston") from exc
 
         runtime_ms = int((time.monotonic() - started) * 1000)
 
@@ -86,7 +166,11 @@ class PistonClient:
         try:
             body = response.json()
             run = body["run"]
-        except (ValueError, KeyError) as exc:
+            if not isinstance(run, dict):
+                raise TypeError(f"'run' is {type(run).__name__}, not an object")
+        except (ValueError, KeyError, TypeError) as exc:
+            # TypeError covers a body that is a list or string, or a "run" that
+            # is not an object; none of these may escape as an HTTP 500.
             logger.error("unexpected piston response shape: %s", exc)
             raise PistonUnavailableError("Unexpected Piston response shape") from exc
 
@@ -112,8 +196,8 @@ class PistonClient:
             status = ExecutionStatus.RUNTIME_ERROR
 
         return ExecutionResult(
-            stdout=run.get("stdout", ""),
-            stderr=run.get("stderr", ""),
+            stdout=run.get("stdout") or "",
+            stderr=run.get("stderr") or "",
             exit_code=exit_code,
             signal=signal,
             runtime_ms=runtime_ms,

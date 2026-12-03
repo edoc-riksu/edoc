@@ -8,7 +8,9 @@ import {
     SESSION_COOKIE_NAME,
 } from "../../../../lib/server/sessionToken";
 import { recordAcceptedAttempt } from "../../../../lib/server/progressStore";
-import { rateLimit } from "../../../../lib/server/rateLimit";
+import { checkLimits, getClientIp } from "../../../../lib/server/rateLimit";
+import { BODY_LIMITS, LIMITS, tooManyRequests } from "../../../../lib/server/abuseLimits";
+import { readJsonBody } from "../../../../lib/server/requestBody";
 import { withErrorLogging } from "../../../../lib/logger";
 
 const BACKEND_URL =
@@ -29,20 +31,21 @@ export const POST = withErrorLogging(async function POST(request) {
         );
     }
 
-    // Each submission runs real code on the execution service's sandbox -
-    // real cost, not just a database write - so this is limited per
-    // signed-in player rather than per IP. 20/5min comfortably covers
-    // normal retry-until-it-passes play without leaving the sandbox open
-    // to being hammered by a script.
-    const limited = rateLimit(`submission:${userId}`, { limit: 20, windowMs: 5 * 60 * 1000 });
+    // Each submission runs real code on the execution service's sandbox, so
+    // it is limited per player (20 per 5 minutes, 300 a day) and per IP
+    // address. The limits live in abuseLimits.js and are counted in the
+    // database so every server instance shares them (plan Days 37 and 43).
+    const limited = await checkLimits(LIMITS.submission({ userId, ip: getClientIp(request) }));
     if (!limited.allowed) {
-        return NextResponse.json(
-            { error: "Too many submissions. Please wait a moment.", retryAfter: Math.ceil(limited.retryAfterMs / 1000) },
-            { status: 429 }
-        );
+        const { status, body } = tooManyRequests(limited);
+        return NextResponse.json(body, { status });
     }
 
-    const body = await request.json();
+    const parsed = await readJsonBody(request, { maxBytes: BODY_LIMITS.submission });
+    if (!parsed.ok) {
+        return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+    }
+    const body = parsed.body;
     const encounterId = body?.encounter_id;
     const code = body?.code;
     // Self-reported by the console's own hint panel, which only ever reveals
@@ -111,6 +114,8 @@ export const POST = withErrorLogging(async function POST(request) {
                     runtimeMs: result.execution.runtime_ms,
                     hintsUsed,
                     elapsedMs: elapsedMs ?? 0,
+                    // Plan Day 36: keep the rating the service gave (null if unrated).
+                    stars: Number.isInteger(result.rating?.stars) ? result.rating.stars : null,
                 },
             });
         } catch (error) {

@@ -19,12 +19,64 @@ model User {
   // "vega" | "taro" for explorer, "base" | "starfarer" for suit.
   explorer      String     @default("vega")
   suit          String     @default("base")
+  // Plan Day 52: the invite this account signed up with (null for accounts
+  // made before the invite gate, or while sign-up is open).
+  inviteId      String?
+  invite        Invite?    @relation(fields: [inviteId], references: [id], onDelete: SetNull)
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
   progress      Progress[]
   attempts      Attempt[]
+  completions   Completion[]
+  hintSpends    HintSpend[]
 
   @@map("users")
+}
+
+// One row per module a pilot has fully completed: the data behind a
+// certificate (plan Day 29; actually issuing certificates comes later).
+// Written once, when the last unsolved encounter of the module is first
+// ACCEPTED, and never updated after, so `completedAt` is when it was earned.
+// The figures are a snapshot of the attempts up to that moment (see
+// src/lib/server/completion.mjs). `moduleSlug` is a plain string, like
+// Attempt.encounterId, so a re-seed of the module index never deletes it.
+model Completion {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  moduleSlug     String
+  planetId       String
+  encounterCount Int
+  attemptCount   Int
+  firstTryCount  Int
+  hintsUsed      Int
+  elapsedMs      Int
+  completedAt    DateTime
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, moduleSlug])
+  @@map("completions")
+}
+
+// Stars a pilot has spent on Bolt's hints (plan Day 37: hint 1 costs 1 star,
+// hint 2 costs 2, hint 3 costs 4). One row per pilot, encounter and level,
+// written when that level is first given, so asking a level again is free and
+// the same level can never be charged twice. A pilot's star balance is the
+// stars earned (best rating per encounter) minus the sum of `stars` here; the
+// hints route never lets it go below 0 (src/lib/server/hintStars.js).
+// `encounterId` is a plain string, like Attempt.encounterId, so a re-seed of
+// the encounter index never deletes it.
+model HintSpend {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encounterId String
+  level       Int      @db.SmallInt
+  stars       Int      @db.SmallInt
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, encounterId, level])
+  @@map("hint_spends")
 }
 
 // One row per sector a pilot has made progress in. `sectorId` is the
@@ -104,8 +156,45 @@ model Attempt {
   // to Submit (CodeConsole.js's startedAtRef) — powers the profile's
   // "Time coding" stat. Sent by the client, like hintsUsed/runtimeMs.
   elapsedMs   Int      @default(0)
+  // Star rating (0 to 3) the execution service gave this submission, from
+  // attempts and time (plan Day 15). Null for attempts saved before it was
+  // recorded (plan Day 36) and for SYSTEM_ERROR, which is not rated.
+  stars       Int?     @db.SmallInt
   createdAt   DateTime @default(now())
 
   @@index([userId, encounterId])
   @@map("attempts")
+}
+
+// Shared rate-limit counters (plan Day 37). One row per limit key (for
+// example "submission:<userId>"), counted in a fixed time window. Kept in
+// Postgres so every server instance sees the same count; an in-memory
+// counter let concurrent requests slip past (DEPLOYMENT.md section 9).
+// Rows are disposable: expired ones are deleted from time to time.
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+  @@map("rate_limit_buckets")
+}
+
+// Plan Day 52: invite codes for the closed test. Only a SHA-256 hash of each
+// code is stored, so a database leak doesn't hand out working invites; the
+// code itself is shown once, when scripts/invites.mjs creates it. Each code
+// can be used `maxUses` times (1 for one tester, more for a class), and can
+// expire or be revoked. `label` says who it is for, e.g. "tester 3".
+model Invite {
+  id        String    @id @default(cuid())
+  codeHash  String    @unique
+  label     String
+  maxUses   Int       @default(1)
+  uses      Int       @default(0)
+  expiresAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  users     User[]
+
+  @@map("invites")
 }
