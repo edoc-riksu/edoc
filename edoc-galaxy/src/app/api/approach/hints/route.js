@@ -5,7 +5,7 @@ import {
     SESSION_COOKIE_NAME,
 } from "../../../../lib/server/sessionToken";
 import { highestHintLevel, spendStarsForHint } from "../../../../lib/server/hintStars";
-import { rateLimit } from "../../../../lib/server/rateLimit";
+import { sharedRateLimit } from "../../../../lib/server/rateLimit";
 import { withErrorLogging } from "../../../../lib/logger";
 
 const BACKEND_URL =
@@ -34,7 +34,7 @@ export const POST = withErrorLogging(async function POST(request) {
         return NextResponse.json({ error: "Please sign in to ask Bolt for a hint." }, { status: 401 });
     }
 
-    const limited = rateLimit(`hint:${userId}`, { limit: 30, windowMs: 5 * 60 * 1000 });
+    const limited = await sharedRateLimit(`hint:${userId}`, { limit: 30, windowMs: 5 * 60 * 1000 });
     if (!limited.allowed) {
         return NextResponse.json(
             { error: "Too many hint requests. Please wait a moment.", retryAfter: Math.ceil(limited.retryAfterMs / 1000) },
