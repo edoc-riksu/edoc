@@ -36,7 +36,9 @@ export const LIMITS = {
     // Many accounts from one machine. Generous, because a whole classroom can
     // share one school IP address.
     { key: `submission-ip:${ip}`, limit: 200, windowMs: 5 * MINUTE }
-  ]
+  ],
+  // Bolt's hints (plan Day 37). Each one is a call to the execution service.
+  hint: ({ userId }) => [{ key: `hint:${userId}`, limit: 30, windowMs: 5 * MINUTE }]
 };
 
 // Largest request body each route accepts, in bytes.
@@ -55,7 +57,8 @@ export const LIMIT_MESSAGES = {
   submission: "Too many submissions. Please wait a moment.",
   "submission-ip": "Too many submissions from this network. Please wait a moment.",
   profile: "Too many profile changes. Please wait a moment.",
-  "callsign-check": "Too many callsign checks. Please wait a moment."
+  "callsign-check": "Too many callsign checks. Please wait a moment.",
+  hint: "Too many hint requests. Please wait a moment."
 };
 
 export function tooManyRequests(result) {
