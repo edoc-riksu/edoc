@@ -15,7 +15,7 @@ vi.mock("../../../../lib/server/sessionToken", () => ({
 }));
 
 vi.mock("../../../../lib/server/rateLimit", () => ({
-  sharedRateLimit: async () => ({ allowed: true, retryAfterMs: 0 })
+  checkLimits: async () => ({ allowed: true, retryAfterMs: 0, scope: null })
 }));
 
 vi.mock("../../../../lib/server/hintStars", () => ({
