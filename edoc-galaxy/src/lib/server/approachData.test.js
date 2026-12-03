@@ -76,6 +76,24 @@ describe("loadApproach", () => {
     expect(a.encounters[0].hints).toBeUndefined();
   });
 
+  it("loads the module that actually contains the requested encounter, not just the first one", async () => {
+    const db = {
+      module: {
+        findMany: async ({ where }) => {
+          const modules = [
+            { title: "Python Basics", encounters: [row("py-001", 0)] },
+            { title: "Loops", encounters: [row("py-018", 0), row("py-019", 1)] }
+          ];
+          const wantedId = where.encounters?.some?.id;
+          return wantedId ? modules.filter((m) => m.encounters.some((e) => e.id === wantedId)) : modules.slice(0, 1);
+        }
+      }
+    };
+    const a = await loadApproach("python", { db, local: LOCAL, encounterId: "py-019", fetchEncounter: async (id) => detail(id) });
+    expect(a.moduleTitle).toBe("Loops");
+    expect(a.encounters.map((e) => e.id)).toEqual(["py-018", "py-019"]);
+  });
+
   it("returns null for a planet with no approach anywhere, and for the unnamed far planets", async () => {
     expect(await loadApproach("javascript", { db: fakeDb([]), local: LOCAL })).toBeNull();
     expect(await loadApproach("far-1", { db: fakeDb([{ title: "x", encounters: [row("zz-001", 0)] }]), local: LOCAL, fetchEncounter: async (id) => detail(id) })).toBeNull();

@@ -22,12 +22,18 @@ export async function fetchEncounter(id) {
   }
 }
 
-/** The planet's first module with its encounters in play order, from Backend 2's index. Null when nothing is seeded or the database is down. */
-async function fetchModule(planetId, db) {
+/**
+ * The planet's module with its encounters in play order, from Backend 2's index. With no `encounterId`,
+ * that's the first module (the course/summary flow, which doesn't care which one). With an `encounterId`
+ * (the actual encounter screen), it's whichever module actually contains that encounter — there's more
+ * than one module per planet now, so "the first one" is wrong whenever the requested encounter isn't in it.
+ * Null when nothing is seeded, nothing matches, or the database is down.
+ */
+async function fetchModule(planetId, db, encounterId) {
   try {
     const client = db || (await import("../db")).db;
     const modules = await client.module.findMany({
-      where: { planetId },
+      where: { planetId, ...(encounterId ? { encounters: { some: { id: encounterId } } } : {}) },
       orderBy: { order: "asc" },
       take: 1,
       include: { encounters: { orderBy: { order: "asc" } } }
@@ -116,7 +122,7 @@ export async function summarizeApproach(planetId, deps = {}) {
 export async function loadApproach(planetId, deps = {}) {
   const local = (deps.local || APPROACH)[planetId];
   const get = deps.fetchEncounter || fetchEncounter;
-  const module_ = await fetchModule(planetId, deps.db);
+  const module_ = await fetchModule(planetId, deps.db, deps.encounterId);
   const name = planetName(planetId, local);
   if (!name || (!module_ && !local)) return null;
 

@@ -4,7 +4,7 @@ import { loadApproach } from "../../../../../lib/server/approachData";
 
 export async function generateMetadata({ params }) {
   const { id, eid } = await params;
-  const a = await loadApproach(id);
+  const a = await loadApproach(id, { encounterId: eid });
   const e = a?.encounters.find((x) => x.id === eid);
   return { title: e ? `${e.title} · ${a.name} · edoc` : "edoc" };
 }
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
  */
 export default async function EncounterPage({ params }) {
   const { id, eid } = await params;
-  const a = await loadApproach(id);
+  const a = await loadApproach(id, { encounterId: eid });
   if (!a) notFound();
   const index = a.encounters.findIndex((x) => x.id === eid);
   if (index < 0) notFound();
