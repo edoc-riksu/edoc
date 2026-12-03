@@ -42,7 +42,7 @@ What the approach screen does with them:
 - `HangarSuitStage.js` loads `screens/hangar/hangarBayScene.js` as it is (nothing in the hangar is edited) and only when the scene mounts. If 3D can't start it falls back to the code-drawn `art/SuitScene.js`.
 - `suitModels.js` pairs each explorer with their base and Starfarer models. It copies the lists in `HangarScreen.js` (which does not export them): add a new explorer or model in both places.
 - `suitProps.js`: `suitUnlockedProps({ suit, moduleName, explorer })` builds the props (`explorer` is the pilot's `user.explorer`); `SUIT_UNLOCK_MOCK` is the mock data the review page uses. Tested in `suitProps.test.js`.
-- Nothing is wired yet. When the progress check reports a newly cleared module, show this scene with the pilot's explorer, then send them to the hangar on `onEquip` (the hangar does the equipping and saving).
+- Wired by `ClearCelebration` (below): shown after "Module cleared" when the module earned the suit, with the pilot's own explorer. Equip Suit goes to the hangar (which does the equipping and saving); Later carries on.
 - `/art/suit` is the review page (mock data, explorer picker). `?calm=1` shows reduced motion; "Phone shape" shows the tall layout. It needs WebGL, like the hangar.
 
 ## Module cleared
@@ -56,5 +56,16 @@ What the approach screen does with them:
 
 - It looks like the rest of the app: the module map's own painting fills the screen (dimmed; `backdrop`, or a code-drawn night sky without one), a medal floats inside a ring of lamps (one per encounter, 3 to 24 drawn), and one glass panel on the right - the hangar's panel - says "Module cleared" with the module name, the encounter count, the reward line and one button. On narrow windows the panel is a sheet along the bottom, as in the hangar. The lamps light one after another, a pulse leaves the ring, a tick is drawn and sparks fly out; then the panel slides in. Reduced motion (`calm`) shows the finished picture with the panel in place.
 - `moduleProps.js`: `moduleClearedProps({ module, cleared, total, planetId, planetName, reward, nextTitle })` builds the props (`backdrop` is the planet's module-map painting from `backdropFor(planetId)`; `nextLabel` is "Next: <title>" or "Back to the module map"); `MODULE_CLEARED_MOCK` is the mock data. Tested in `moduleProps.test.js`.
-- Nothing is wired yet. When the progress check reports that a module just became complete, show this scene first; if that module also earned a suit, `onContinue` goes on to `SuitUnlocked`. `reward` is where that suit line goes.
+- Wired by `ClearCelebration` (below). `reward` is where the suit line goes.
 - `/art/module-cleared` is the review page (mock data, encounter count, reward and last-module switches, painting on/off, reduced motion, phone shape).
+
+## Clearing a module (the real flow)
+
+`ApproachScreen` shows the two scenes in sequence when a win clears the last unsolved encounter of a module:
+
+1. When the console opens, `clearInfo.js` asks `GET /api/modules/<slug>/progress` (and `GET /api/modules`, for "Next: Loops") and keeps the answer.
+2. When the pilot continues after a win, it asks again. A module that was not complete before and is now is a module just cleared (`celebrationFor`). Replaying an encounter in a module that was already complete, or a failed check (signed out, offline), never celebrates.
+3. `ClearCelebration.js` shows "Module cleared", then "New suit unlocked" if the module is `python-basics` (the module the hangar gates the Starfarer suit on, `SUIT_MODULE`). It wraps itself in an `AuthProvider` to read the pilot's explorer.
+4. Afterwards the approach carries on: the next obstacle or the docking card for the planet's first module (the approach); for any other module, the next module's page (or the module map after the last one).
+
+The module's encounters come from `loadApproach(planetId, { encounterId })`: the module that holds the encounter, so every module on the module map can be played at `/planet/<id>/encounter/<encounterId>`, not only the first. `/approach` is still the first module. The checks run when the pilot continues, so they work with the console as it is today (it shows its own "Accepted" banner and calls `onPass`); once the console calls `onVictory` and `onDefeat`, the win and defeat scenes appear too and the same sequence follows the win scene's button.

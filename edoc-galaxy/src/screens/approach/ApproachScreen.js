@@ -14,6 +14,8 @@ import { setSoundEnabled, sfx } from "../../galaxy/audio";
 import { loadRunHull, saveRunHull, clearRunHull } from "../../lib/encounterResume";
 import CodeConsole from "./CodeConsole";
 import ResultHost from "../result/ResultHost";
+import ClearCelebration from "../result/ClearCelebration";
+import { celebrationFor, loadClearInfo } from "../result/clearInfo";
 import "./approach.css";
 
 const SETTINGS_KEY = "edoc-galaxy-settings";
@@ -42,7 +44,7 @@ function loadSettings() {
  * Arrow keys flip between obstacles, Enter engages, Esc goes back. Move the mouse to look around;
  * the rock lights up when you point at it, and clicking it brings the card forward.
  */
-export default function ApproachScreen({ planetId, planetName, encounters, hull = 100, start = 0, startEngaged = false }) {
+export default function ApproachScreen({ planetId, planetName, encounters, hull = 100, start = 0, startEngaged = false, moduleSlug, approachModule = true }) {
   const router = useRouter();
   const [idx, setIdx] = useState(Math.min(Math.max(start, 0), encounters.length - 1));
   const [settings, setSettings] = useState({ sound: true, motion: "full" });
@@ -69,6 +71,10 @@ export default function ApproachScreen({ planetId, planetName, encounters, hull 
   const [urlTick, setUrlTick] = useState(0);
   const [outcome, setOutcome] = useState(null); // a result the console has reported: shown as the victory or defeat scene
   const [rematchN, setRematchN] = useState(0);
+  // Clearing the last encounter of a module: the check before the console opens, the check after a win, and the celebration that follows.
+  const beforeRef = useRef(null);
+  const [pendingClear, setPendingClear] = useState(null); // a win just cleared the module: the victory scene's button leads to the celebration
+  const [celebrating, setCelebrating] = useState(null);
   const engagedRef = useRef(startEngaged);
   const doneRef = useRef(false);
   const leaveRef = useRef(null);
@@ -162,6 +168,7 @@ export default function ApproachScreen({ planetId, planetName, encounters, hull 
         setEngaged(false);
         setLeaving(false);
         setOutcome(null);
+        setPendingClear(null);
         if (pushedRef.current) {
           pushedRef.current = false;
           backingRef.current = true;
@@ -176,9 +183,10 @@ export default function ApproachScreen({ planetId, planetName, encounters, hull 
   // The address follows the screen: an obstacle card is /approach?e=N, the console is /encounter/<id>.
   useEffect(() => {
     if (engaged || backingRef.current) return;
-    const want = done ? `/planet/${planetId}/approach` : `/planet/${planetId}/approach?e=${idx + 1}`;
+    // The approach (the planet's first module) is /approach; any other module is played at its encounters' own addresses.
+    const want = !approachModule ? encounterUrl(planetId, encounters[idx]?.id) : done ? `/planet/${planetId}/approach` : `/planet/${planetId}/approach?e=${idx + 1}`;
     if (window.location.pathname + window.location.search !== want) window.history.replaceState(null, "", want);
-  }, [engaged, done, idx, planetId, urlTick]);
+  }, [engaged, done, idx, planetId, urlTick, approachModule, encounters]);
 
   // Browser Back closes the console, Forward reopens it. Our own history.back() above lands here too.
   useEffect(() => {
@@ -205,13 +213,60 @@ export default function ApproachScreen({ planetId, planetName, encounters, hull 
   const moveOn = useCallback(
     () =>
       leave(() => {
-        if (idx === encounters.length - 1) setDone(true);
-        else goTo(idx + 1);
+        if (idx < encounters.length - 1) goTo(idx + 1);
+        else if (approachModule) setDone(true);
+        else router.push(`/planet/${planetId}/modules${moduleSlug ? `/${moduleSlug}` : ""}`); // the last obstacle of another module: back to that module
       }),
-    [leave, idx, encounters.length, goTo]
+    [leave, idx, encounters.length, goTo, approachModule, router, planetId, moduleSlug]
   );
+  // Before the console opens: is this module already cleared? (A module that is not yet, and is after a win, was just cleared.)
+  useEffect(() => {
+    if (!engaged || !moduleSlug) return undefined;
+    let cancelled = false;
+    beforeRef.current = null;
+    loadClearInfo(moduleSlug).then((info) => {
+      if (!cancelled) beforeRef.current = info;
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [engaged, moduleSlug, idx]);
+  const checkClear = useCallback(() => {
+    if (!moduleSlug) return;
+    const before = beforeRef.current;
+    loadClearInfo(moduleSlug).then((after) => {
+      const c = celebrationFor({ before, after });
+      if (c) setPendingClear(c);
+    });
+  }, [moduleSlug]);
+  // A win's Continue (the win scene's button, or the console's own while it keeps its banner): the celebration first if the module was
+  // just cleared, else on to the next obstacle. The console does not report wins yet, so this checks again here.
+  const afterWin = useCallback(async () => {
+    if (pendingClear) {
+      setCelebrating(pendingClear);
+      setPendingClear(null);
+      return;
+    }
+    const before = beforeRef.current;
+    if (moduleSlug && before && !before.complete) {
+      const c = celebrationFor({ before, after: await loadClearInfo(moduleSlug) });
+      if (c) {
+        setCelebrating(c);
+        return;
+      }
+    }
+    moveOn();
+  }, [pendingClear, moduleSlug, moveOn]);
+  // the celebration is over: the approach carries on (next obstacle or docking); another module goes to its map
+  const finishCelebration = useCallback(() => {
+    const next = celebrating?.info.next;
+    setCelebrating(null);
+    if (approachModule) moveOn();
+    else router.push(next ? `/planet/${planetId}/modules/${next.slug}` : `/planet/${planetId}/modules`);
+  }, [celebrating, approachModule, moveOn, router, planetId]);
   const rematch = useCallback(() => {
     setOutcome(null);
+    setPendingClear(null);
     setHullPct(100);
     setRematchN((n) => n + 1);
   }, []);
@@ -371,8 +426,11 @@ export default function ApproachScreen({ planetId, planetName, encounters, hull 
           encounter={e}
           hull={hullPct}
           onHullChange={setHullPct}
-          onPass={moveOn}
-          onVictory={(r) => setOutcome({ kind: "victory", ...r })}
+          onPass={afterWin}
+          onVictory={(r) => {
+            setOutcome({ kind: "victory", ...r });
+            checkClear();
+          }}
           onDefeat={(r) => setOutcome({ kind: "defeat", ...r })}
           onExit={() => leave()}
           say={say}
@@ -381,14 +439,26 @@ export default function ApproachScreen({ planetId, planetName, encounters, hull 
           language={planetName}
         />
           <ResultHost
-            result={outcome}
+            result={celebrating ? null : outcome}
             encounter={e}
-            nextLabel={idx === encounters.length - 1 ? "Dock" : "Next obstacle"}
-            onContinue={moveOn}
+            nextLabel={pendingClear ? "Continue" : approachModule ? (idx === encounters.length - 1 ? "Dock" : "Next obstacle") : idx === encounters.length - 1 ? "Finish module" : "Next obstacle"}
+            onContinue={afterWin}
             onRematch={rematch}
             muted={!settings.sound}
             calm={calmMotion}
           />
+          {celebrating && (
+            <div className="ap-result">
+              <ClearCelebration
+                celebration={celebrating}
+                planetName={planetName}
+                nextLabel={approachModule ? (idx === encounters.length - 1 ? "Dock" : "Next obstacle") : undefined}
+                onFinish={finishCelebration}
+                muted={!settings.sound}
+                calm={calmMotion}
+              />
+            </div>
+          )}
         </div>
       ) : (
         <section key={`${idx}-${pulse}`} className={`ap-card ${rockHover ? "is-lit" : ""} ${pulse ? "is-pulse" : ""}`} aria-labelledby="ap-title" aria-live="polite">
