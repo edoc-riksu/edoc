@@ -55,6 +55,17 @@ export function submitCode({ encounterId, code, elapsedMs, hintsUsed }) {
   );
 }
 
+/**
+ * One of Bolt's hints, paid for in stars (plan Day 37), through our own
+ * `/api/approach/hints` route, which checks and deducts the star balance.
+ * `{level, levels_total, text, cost:{stars}, balance:{stars}}` on success;
+ * HTTP 402 with `code: "NOT_ENOUGH_STARS"` (and no text) when the balance is
+ * below the cost; 409 if an earlier level hasn't been asked yet.
+ */
+export function requestHint({ encounterId, level }) {
+  return postJson("/api/approach/hints", { encounter_id: encounterId, level }, "");
+}
+
 export async function getResumeState(encounterId) {
   try {
     const res = await fetch(

@@ -39,7 +39,8 @@ vi.mock("../db", () => ({
       count: async () => 1,
       findMany: async () => [{ moduleSlug: "python-basics", completedAt: done }]
     },
-    module: { findMany: async () => modules }
+    module: { findMany: async () => modules },
+    hintSpend: { aggregate: async () => ({ _sum: { stars: 3 } }) }
   }
 }));
 
@@ -53,7 +54,7 @@ describe("getProfileStats", () => {
       { slug: "python-basics", planetId: "python", title: "Python Basics", solved: 2, total: 2, complete: true, completedAt: done },
       { slug: "lists", planetId: "python", title: "Lists", solved: 0, total: 1, complete: false, completedAt: null }
     ]);
-    expect(stats.stars).toEqual({ earned: 4, possible: 9 });
+    expect(stats.stars).toEqual({ earned: 4, possible: 9, spent: 3, balance: 1 });
     expect(stats.recentAttempts.map((a) => [a.encounterId, a.title, a.verdict, a.stars])).toEqual([
       ["py-002", "Loop", "ACCEPTED", 3],
       ["py-001", "Sum", "ACCEPTED", 1],

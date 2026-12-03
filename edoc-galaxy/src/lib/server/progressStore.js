@@ -3,6 +3,7 @@ import { db } from "../db";
 import { completionSnapshot } from "./completion.mjs";
 import { masterySummary } from "./mastery";
 import { moduleProgress, recentAttempts, starTotals } from "./profileSummary";
+import { starBalance } from "./hintStars";
 
 // Progress.sectorId is a planet id (e.g. "python" - matches Module.planetId
 // and the galaxy map's PLANETS ids in src/galaxy/layout.js). `level` is how
@@ -222,7 +223,7 @@ export async function getConceptMastery(userId) {
 
 /** Real numbers for the pilot profile screen - plan Day 18. */
 export async function getProfileStats(userId) {
-  const [totalAttempts, allAttempts, solvedGroups, progress, concepts, hintsUsedSum, elapsedMsSum, modulesCompleted, modules, completions] = await Promise.all([
+  const [totalAttempts, allAttempts, solvedGroups, progress, concepts, hintsUsedSum, elapsedMsSum, modulesCompleted, modules, completions, hintStarsSum] = await Promise.all([
     db.attempt.count({ where: { userId } }),
     // Ordered oldest-first per encounter so the first entry seen for each
     // encounterId below is that encounter's actual first attempt.
@@ -241,7 +242,8 @@ export async function getProfileStats(userId) {
       orderBy: [{ planetId: "asc" }, { order: "asc" }],
       include: { encounters: { select: { id: true, title: true }, orderBy: { order: "asc" } } }
     }),
-    db.completion.findMany({ where: { userId }, select: { moduleSlug: true, completedAt: true } })
+    db.completion.findMany({ where: { userId }, select: { moduleSlug: true, completedAt: true } }),
+    db.hintSpend.aggregate({ where: { userId }, _sum: { stars: true } })
   ]);
 
   const encountersSolved = solvedGroups.length;
@@ -270,7 +272,12 @@ export async function getProfileStats(userId) {
     // Plan Day 36: per-module progress (so the screen needs no request per
     // module), stars earned from the saved ratings, and the latest attempts.
     modules: moduleProgress(modules, new Set(solvedGroups.map((g) => g.encounterId)), completions),
-    stars: starTotals(allAttempts, titleById.size),
+    // Plan Day 37: `spent` on hints and the `balance` left to spend.
+    stars: withHintSpending(starTotals(allAttempts, titleById.size), hintStarsSum._sum.stars ?? 0),
     recentAttempts: recentAttempts(allAttempts, titleById)
   };
+}
+
+function withHintSpending(totals, spent) {
+  return { ...totals, spent, balance: starBalance(totals.earned, spent) };
 }
