@@ -542,16 +542,15 @@
   .hg {
     overflow: auto;
   }
+  /* This screen is a character picker, not a dashboard - the loadout panel
+     below already shows the same name/tagline/suit for the previewed pick
+     (.hg-charinfo), plus equipped/locked/previewing state per card
+     (SuitCard.js). On a full-width desktop scene the floating nameplate
+     reads as a HUD label over the character; on a narrow screen it's just
+     a duplicate of the panel sitting on top of it, so it's dropped in
+     favour of letting the podium preview have the space instead. */
   .hg-nameplate {
-    top: calc(40vh - 90px);
-    bottom: auto;
-    left: 12px;
-    width: auto;
-    padding: 12px 14px;
-  }
-  .hg-nameplate strong {
-    font-size: 24px;
-    line-height: 28px;
+    display: none;
   }
   .hg-panel {
     position: fixed;

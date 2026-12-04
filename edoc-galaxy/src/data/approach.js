@@ -523,6 +523,286 @@ export const APPROACH = {
           "Drop duplicate values with a set, sort what's left, and take the second-from-top value — or None if only one distinct value remains.",
         solution:
           "input()\nvalues = sorted(set(map(int, input().split())))\nprint(values[-2] if len(values) > 1 else 'None')"
+      },
+      {
+        id: "py-018",
+        title: "Count Divisors",
+        blurb:
+          "Read one positive integer N. Print how many positive whole numbers divide N exactly, with no remainder.",
+        concept: {
+          id: "loops",
+          name: "loops",
+          note: "Repeat an action for a sequence of values."
+        },
+        rock: 13,
+        starterCode:
+          "# Read one positive integer N.\n# Print how many positive whole numbers divide N with no remainder.\n\n# Write your code here\n",
+        example: "Input: 12 → Output: 6",
+        constraints: [
+          "Count both 1 and N itself",
+          "A perfect square's square-root divisor is still counted only once"
+        ],
+        tests: [
+          {
+            description: "Input 12 should produce 6",
+            input: "12",
+            expectedOutput: "6"
+          },
+          {
+            description: "Input 7 should produce 2",
+            input: "7",
+            expectedOutput: "2"
+          }
+        ],
+        hints: [
+          "Think about which numbers could possibly divide N, and how you can test one candidate at a time.",
+          "Loop through every candidate from 1 up to N itself, and count the ones that leave no remainder when they divide N. The % operator gives the remainder.",
+          "n = int(input())\ncount = 0\nfor d in range(1, n + 1):\n    if n % d == 0:\n        count += 1\nprint(count)"
+        ],
+        explanation:
+          "Count every whole number from 1 up to and including N that leaves no remainder when it divides N — a common slip is stopping the loop one short, which misses N itself.",
+        solution:
+          "n = int(input())\ncount = 0\nfor d in range(1, n + 1):\n    if n % d == 0:\n        count += 1\nprint(count)"
+      },
+      {
+        id: "py-019",
+        title: "Greatest Common Divisor",
+        blurb:
+          "Read two positive integers on one line, separated by a space. Print their greatest common divisor: the largest whole number that divides both of them exactly.",
+        concept: {
+          id: "loops",
+          name: "loops",
+          note: "Repeat an action for a sequence of values."
+        },
+        rock: 14,
+        starterCode:
+          "# Read two positive integers on one line, separated by a space.\n# Print the largest number that divides both exactly.\n\n# Write your code here\n",
+        example: "Input: 12 18 → Output: 6",
+        constraints: [
+          "The answer divides both numbers exactly",
+          "The smaller input is the answer only when it also divides the larger one"
+        ],
+        tests: [
+          {
+            description: "Input 12 18 should produce 6",
+            input: "12 18",
+            expectedOutput: "6"
+          },
+          {
+            description: "Input 7 5 should produce 1",
+            input: "7 5",
+            expectedOutput: "1"
+          }
+        ],
+        hints: [
+          "Think about the numbers that divide both inputs with no remainder. The answer is the biggest of them.",
+          "Start from the smaller of the two numbers and count down. The first number that divides both with no remainder is the answer.",
+          "a, b = map(int, input().split())\nd = min(a, b)\nwhile a % d != 0 or b % d != 0:\n    d -= 1\nprint(d)"
+        ],
+        explanation:
+          "Starting from the smaller input and counting down, the first candidate that divides both numbers exactly is their greatest common divisor.",
+        solution:
+          "a, b = map(int, input().split())\nd = min(a, b)\nwhile a % d != 0 or b % d != 0:\n    d -= 1\nprint(d)"
+      },
+      {
+        id: "py-014",
+        title: "Run-Length Encoding",
+        blurb:
+          "Given one line of lowercase letters, compress it by writing each run of the same letter in a row as the letter followed by how many times it repeats.",
+        concept: {
+          id: "loops",
+          name: "loops",
+          note: "Repeat an action for a sequence of values."
+        },
+        rock: 15,
+        starterCode:
+          "# Read one line of lowercase letters.\n# Print each run of repeated letters as the letter and its count,\n# e.g. aaabccdd -> a3b1c2d2.\n\n# Write your code here\n",
+        example: "Input: aaabccdd → Output: a3b1c2d2",
+        constraints: [
+          "A letter that comes back later starts a new run",
+          "Write out the final run after the last letter, not just the ones before it"
+        ],
+        tests: [
+          {
+            description: "Input aaabccdd should produce a3b1c2d2",
+            input: "aaabccdd",
+            expectedOutput: "a3b1c2d2"
+          },
+          {
+            description: "Input abc should produce a1b1c1",
+            input: "abc",
+            expectedOutput: "a1b1c1"
+          }
+        ],
+        hints: [
+          "Walk through the text keeping track of the current letter and how many times it has repeated in a row.",
+          "Loop over the letters with a counter. When the letter changes, write out the previous letter and its count, then start a new count. Write out the last run after the loop ends.",
+          "s = input().strip()\nout, i = '', 0\nwhile i < len(s):\n    j = i\n    while j < len(s) and s[j] == s[i]:\n        j += 1\n    out += s[i] + str(j - i)\n    i = j\nprint(out)"
+        ],
+        explanation:
+          "Count runs of the same letter in a row, not totals for the whole text — a letter that appears again later starts a brand new run, and the final run still needs writing out after the loop ends.",
+        solution:
+          "s = input().strip()\nout, i = '', 0\nwhile i < len(s):\n    j = i\n    while j < len(s) and s[j] == s[i]:\n        j += 1\n    out += s[i] + str(j - i)\n    i = j\nprint(out)"
+      },
+      {
+        id: "py-015",
+        title: "Longest Increasing Run",
+        blurb:
+          "The first line of input is a positive integer N. The second line holds N integers. Print the length of the longest unbroken run of numbers where each one is strictly bigger than the one before it.",
+        concept: {
+          id: "loops",
+          name: "loops",
+          note: "Repeat an action for a sequence of values."
+        },
+        rock: 16,
+        starterCode:
+          "# The first line is N, the count of numbers.\n# The second line holds N integers separated by spaces.\n# Print the length of the longest strictly increasing run of neighbours.\n\n# Write your code here\n",
+        example: "Input: 5, then 1 2 5 3 4 → Output: 3",
+        constraints: [
+          "Two equal numbers in a row end a run",
+          "A single number is a run of length 1"
+        ],
+        tests: [
+          {
+            description: "Input 5 then 1 2 5 3 4 should produce 3",
+            input: "5\n1 2 5 3 4",
+            expectedOutput: "3"
+          },
+          {
+            description: "Input 4 then 7 7 7 7 should produce 1",
+            input: "4\n7 7 7 7",
+            expectedOutput: "1"
+          }
+        ],
+        hints: [
+          "Look at each number next to the one before it, and keep a running length of the current climb.",
+          "Loop from the second number on. If it is bigger than the one before it, the current run grows by one; otherwise a new run starts at length 1. Keep the best length seen and update it after every number.",
+          "input()\nv = list(map(int, input().split()))\nbest = cur = 1\nfor i in range(1, len(v)):\n    cur = cur + 1 if v[i] > v[i - 1] else 1\n    best = max(best, cur)\nprint(best)"
+        ],
+        explanation:
+          "The run must be strictly increasing and unbroken — two equal numbers in a row end it — and the best length has to be updated after every number so a run that lasts to the end is still counted.",
+        solution:
+          "input()\nv = list(map(int, input().split()))\nbest = cur = 1\nfor i in range(1, len(v)):\n    cur = cur + 1 if v[i] > v[i - 1] else 1\n    best = max(best, cur)\nprint(best)"
+      },
+      {
+        id: "py-016",
+        title: "Balanced Brackets",
+        blurb:
+          "Given one line made only of the brackets ( ) [ ] { }, print \"Balanced\" if every opening bracket is closed by the matching kind of bracket in the right order, and \"Not balanced\" otherwise.",
+        concept: {
+          id: "conditionals",
+          name: "conditionals",
+          note: "Choose an action based on a condition."
+        },
+        rock: 17,
+        starterCode:
+          "# Read one line of brackets: ( ) [ ] { }\n# Print \"Balanced\" or \"Not balanced\".\n\n# Write your code here\n",
+        example: "Input: ([]{}) → Output: Balanced",
+        constraints: [
+          "Each closing bracket must match the most recently opened one, of the same kind",
+          "Nothing may be left open at the end"
+        ],
+        tests: [
+          {
+            description: "Input ([]{}) should produce Balanced",
+            input: "([]{})",
+            expectedOutput: "Balanced"
+          },
+          {
+            description: "Input (] should produce Not balanced",
+            input: "(]",
+            expectedOutput: "Not balanced"
+          }
+        ],
+        hints: [
+          "Think about which opening bracket each closing bracket has to match, and in what order brackets close.",
+          "Keep a list of the opening brackets that are not closed yet. For an opening bracket, append it. For a closing one, the list must not be empty and its last item must be the matching opener; then remove it. At the end the list must be empty.",
+          "pairs = {')': '(', ']': '[', '}': '{'}\nstack = []\nok = True\nfor c in input().strip():\n    if c in '([{':\n        stack.append(c)\n    elif not stack or stack.pop() != pairs[c]:\n        ok = False\n        break\nprint('Balanced' if ok and not stack else 'Not balanced')"
+        ],
+        explanation:
+          "Equal numbers of opening and closing brackets are not enough — each closing bracket must match the most recent still-open bracket of the same kind, and nothing may be left open at the end.",
+        solution:
+          "pairs = {')': '(', ']': '[', '}': '{'}\nstack = []\nok = True\nfor c in input().strip():\n    if c in '([{':\n        stack.append(c)\n    elif not stack or stack.pop() != pairs[c]:\n        ok = False\n        break\nprint('Balanced' if ok and not stack else 'Not balanced')"
+      },
+      {
+        id: "py-017",
+        title: "Prime Factors",
+        blurb:
+          "Given an integer N, print its prime factors from smallest to largest, separated by spaces, repeating a factor as many times as it divides N.",
+        concept: {
+          id: "arithmetic",
+          name: "arithmetic",
+          note: "Calculate with numbers using operators like + - * / and %."
+        },
+        rock: 18,
+        starterCode:
+          "# Read an integer N.\n# Print its prime factors in increasing order, separated by spaces,\n# e.g. 12 -> 2 2 3.\n\n# Write your code here\n",
+        example: "Input: 12 → Output: 2 2 3",
+        constraints: [
+          "Repeat a factor as many times as it divides N",
+          "Only try divisors up to the square root of what's left of N"
+        ],
+        tests: [
+          {
+            description: "Input 12 should produce 2 2 3",
+            input: "12",
+            expectedOutput: "2 2 3"
+          },
+          {
+            description: "Input 7 should produce 7",
+            input: "7",
+            expectedOutput: "7"
+          }
+        ],
+        hints: [
+          "Try dividing by the smallest possible factor first, and keep dividing by it for as long as it goes in.",
+          "Start d at 2. While d * d <= N: if N % d == 0, record d and set N = N // d (staying on the same d); otherwise move d up by one. When the loop ends, if N is still above 1, it is a prime factor too.",
+          "n = int(input())\nfactors, d = [], 2\nwhile d * d <= n:\n    while n % d == 0:\n        factors.append(d)\n        n //= d\n    d += 1\nif n > 1:\n    factors.append(n)\nprint(*factors)"
+        ],
+        explanation:
+          "Divide out each factor as many times as it goes in before moving to the next candidate, and remember that whatever is left above 1 after the loop is a prime factor too.",
+        solution:
+          "n = int(input())\nfactors, d = [], 2\nwhile d * d <= n:\n    while n % d == 0:\n        factors.append(d)\n        n //= d\n    d += 1\nif n > 1:\n    factors.append(n)\nprint(*factors)"
+      },
+      {
+        id: "py-020",
+        title: "Collatz Steps",
+        blurb:
+          "Read one positive integer N. Repeat these rules until the number becomes 1: if it is even, halve it; if it is odd, multiply it by 3 and add 1. Print how many steps it took.",
+        concept: {
+          id: "loops",
+          name: "loops",
+          note: "Repeat an action for a sequence of values."
+        },
+        rock: 19,
+        starterCode:
+          "# Read one positive integer N.\n# Apply the even/odd rules until the number is 1, and print the number of steps.\n\n# Write your code here\n",
+        example: "Input: 6 → Output: 8",
+        constraints: [
+          "A starting number of 1 needs 0 steps",
+          "Use whole-number division when halving, so the number stays an integer"
+        ],
+        tests: [
+          {
+            description: "Input 6 should produce 8",
+            input: "6",
+            expectedOutput: "8"
+          },
+          {
+            description: "Input 1 should produce 0",
+            input: "1",
+            expectedOutput: "0"
+          }
+        ],
+        hints: [
+          "Each step depends on whether the current number is even or odd, and you do not know in advance how many steps there will be.",
+          "Use a loop that keeps going while the number is not 1. Inside it, use % to test for even or odd, change the number, and add one to a step counter.",
+          "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n //= 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)"
+        ],
+        explanation:
+          "Keep applying the rule until the number reaches 1, counting every change including the last one — and start the counter at 0, since a starting number of 1 needs no steps at all.",
+        solution:
+          "n = int(input())\nsteps = 0\nwhile n != 1:\n    if n % 2 == 0:\n        n //= 2\n    else:\n        n = 3 * n + 1\n    steps += 1\nprint(steps)"
       }
     ]
   }

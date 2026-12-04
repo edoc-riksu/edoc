@@ -80,6 +80,15 @@ function ModuleListGate({ planetId, planetName }) {
     if (!loading && !user) router.replace(`/signin?returnTo=${encodeURIComponent(`/planet/${planetId}/modules`)}`);
   }, [loading, user, router, planetId]);
 
+  // Each pin's label is a fixed comfortable size regardless of screen (see
+  // modules.css), so the Map view's labels start to collide once the stage
+  // itself shrinks below ~760px. List view has no such limit, so that's the
+  // default on narrow screens - still just a default, the toggle still works.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia("(max-width: 760px)").matches) return;
+    setView("list");
+  }, []);
+
   useEffect(() => {
     if (!user) return undefined;
     let cancelled = false;
