@@ -6,16 +6,16 @@ import Button from "../../ui/Button";
 import HullBar from "../../ui/HullBar";
 import CodeEditor from "../../ui/CodeEditor";
 import useResizable from "../../ui/useResizable";
-import { runCode, submitCode, getResumeState } from "../../lib/executionApi";
+import { runCode, submitCode, getResumeState, requestHint } from "../../lib/executionApi";
 import { runWithInput } from "../../lib/pyDebugRunner";
 import { setSoundEnabled, sfx } from "../../galaxy/audio";
 import { loadEncounterCode, saveEncounterCode, loadDefeat, saveDefeat, clearDefeat } from "../../lib/encounterResume";
+import { HINT_STAR_COST, starCostLabel } from "../../art/hintLevels";
 import DefeatDialog from "./DefeatDialog";
 import "./console.css";
 
 const HULL_DAMAGE = 20;
 const HULL_REPAIR = 15;
-const HINT_COST = 10;
 const HINT_TIERS = ["Nudge", "Clue", "Walkthrough"];
 
 function getSoundPreference() {
@@ -85,6 +85,10 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
   const [solved, setSolved] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [hintsRevealed, setHintsRevealed] = useState(0);
+  const [hintTexts, setHintTexts] = useState([]);
+  const [hintBusy, setHintBusy] = useState(false);
+  const [hintError, setHintError] = useState(null);
+  const [starBalance, setStarBalance] = useState(null);
   const [bolt, setBolt] = useState(false);
   // Starts null (not read from storage) so the first client render matches
   // the server-rendered HTML; the mount effect below restores a persisted
@@ -152,6 +156,8 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
     setSolved(false);
     setAttempts(1);
     setHintsRevealed(0);
+    setHintTexts([]);
+    setHintError(null);
     setBolt(false);
     setDefeat(loadDefeat(encounter.id));
     setActiveTab("tests");
@@ -191,21 +197,52 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
     return () => clearTimeout(codeSaveTimer.current);
   }, [encounter.id, code]);
 
-  // Hints unlock one at a time — asking for a later tier before an
-  // earlier one isn't allowed. Bolt draws on the ship's own hull to power
-  // each hint, same resource a failed submit damages, so running the
-  // hull out from hints alone loses the encounter the same way.
-  const revealHint = (i) => {
-    if (defeat || hintsRevealed !== i) return;
-    setHintsRevealed(i + 1);
-    sfx.tick();
-    const nextHull = Math.max(0, hull - HINT_COST);
-    onHullChange(nextHull);
-    if (nextHull <= 0) {
-      const next = { concept: encounter.concept?.name || "this exercise", reason: "Bolt's hints drained the last of your hull." };
-      setDefeat(next);
-      saveDefeat(encounter.id, next);
+  // Hints unlock one at a time — asking for a later tier before an earlier
+  // one isn't allowed. Bolt's hints are paid for in stars (plan Day 37),
+  // through the hints route, which checks and deducts the pilot's real
+  // balance — they no longer touch hull. Asking a level already paid for
+  // (e.g. after a rematch) is free, the route itself reports that back.
+  const revealHint = async (i) => {
+    if (defeat || hintsRevealed !== i || hintBusy) return;
+    setHintBusy(true);
+    setHintError(null);
+    const res = await requestHint({ encounterId: encounter.id, level: i + 1 });
+    setHintBusy(false);
+
+    if (res.ok) {
+      sfx.tick();
+      setHintTexts((prev) => {
+        const next = [...prev];
+        next[i] = res.data.text;
+        return next;
+      });
+      setStarBalance(res.data.balance?.stars ?? null);
+      setHintsRevealed(i + 1);
+      return;
     }
+
+    if (res.status === 402) {
+      setHintError(res.data?.error || "Not enough stars for this hint.");
+      setStarBalance(res.data?.balance?.stars ?? starBalance);
+      return;
+    }
+    if (res.status === 401) {
+      setHintError("Sign in to ask Bolt for a hint.");
+      return;
+    }
+    // The hint service is unreachable — fall back to the built-in hint text
+    // if this encounter has one, rather than emptying the panel.
+    if (encounter.hints?.[i]) {
+      sfx.tick();
+      setHintTexts((prev) => {
+        const next = [...prev];
+        next[i] = encounter.hints[i];
+        return next;
+      });
+      setHintsRevealed(i + 1);
+      return;
+    }
+    setHintError("Couldn't reach Bolt right now — try again.");
   };
 
   const handleReset = () => {
@@ -222,6 +259,8 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
     setSolved(false);
     setAttempts(1);
     setHintsRevealed(0);
+    setHintTexts([]);
+    setHintError(null);
     setBolt(false);
     setActiveTab("tests");
     setDebugInput("");
@@ -270,7 +309,7 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
       return;
     }
 
-    const { verdict, tests: testResults, score, execution } = res.data || {};
+    const { verdict, tests: testResults, score, execution, defeat: defeatInfo } = res.data || {};
     // SYSTEM_ERROR means the sandbox itself is down — try again, not a loss.
     if (!verdict || verdict === "SYSTEM_ERROR") {
       setResult({ kind: "unavailable" });
@@ -295,7 +334,13 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
     const nextHull = Math.max(0, hull - HULL_DAMAGE);
     onHullChange(nextHull);
     if (nextHull <= 0) {
-      const next = { concept: encounter.concept?.name || "this exercise", reason: verdictMessage };
+      // The judge sends the real per-encounter teaching explanation on a wrong
+      // answer (judge_service.py's Defeat) — use it over the generic verdict
+      // message when it's there; fall back for encounters that don't have one.
+      const next = {
+        concept: defeatInfo?.concept?.name || encounter.concept?.name || "this exercise",
+        reason: defeatInfo?.explanation || verdictMessage
+      };
       setDefeat(next);
       saveDefeat(encounter.id, next);
     }
@@ -555,7 +600,7 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
                     <p className="cs-unavailable">Python sandbox unavailable — check your connection and try again.</p>
                   )}
                   {debugResult && !debugResult.unavailable && (
-                    <div className="cs-debug-output">
+                    <div className="cs-debug-output" role="status">
                       <p className="cs-debug-output-label">Output</p>
                       <pre className="cs-test-output">{debugResult.stdout || "(no output)"}</pre>
                       {debugResult.stderr && (
@@ -609,16 +654,17 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
           {HINT_TIERS.map((tier, i) => {
             const unlocked = hintsRevealed > i;
             const canReveal = hintsRevealed === i && !defeat;
+            const costLabel = starCostLabel(HINT_STAR_COST[i + 1]);
             return (
               <div key={i} className={`cs-bolt-tier ${unlocked ? "is-unlocked" : ""}`}>
                 <p className="cs-bolt-tier-label">
                   {i + 1}. {tier}
                 </p>
                 {unlocked ? (
-                  <p className="cs-bolt-tier-text">{encounter.hints?.[i]}</p>
+                  <p className="cs-bolt-tier-text">{hintTexts[i]}</p>
                 ) : canReveal ? (
-                  <button type="button" className="cs-bolt-reveal" onClick={() => revealHint(i)}>
-                    Reveal {tier.toLowerCase()} (&minus;{HINT_COST} hull)
+                  <button type="button" className="cs-bolt-reveal" onClick={() => revealHint(i)} disabled={hintBusy}>
+                    {hintBusy ? "Asking Bolt…" : `Reveal ${tier.toLowerCase()}${costLabel ? ` (${costLabel})` : ""}`}
                   </button>
                 ) : (
                   <p className="cs-bolt-tier-locked">
@@ -628,7 +674,14 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
               </div>
             );
           })}
-          <p className="cs-bolt-footer">Hints used: {hintsRevealed} of 3 · &minus;{HINT_COST} hull each</p>
+          {hintError && (
+            <p className="cs-bolt-error" role="status">
+              {hintError}
+            </p>
+          )}
+          <p className="cs-bolt-footer">
+            Hints used: {hintsRevealed} of 3{starBalance !== null ? ` · ${starBalance} star${starBalance === 1 ? "" : "s"} left` : ""}
+          </p>
         </div>
       )}
 
