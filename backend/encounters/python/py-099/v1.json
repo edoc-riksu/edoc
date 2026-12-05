@@ -1,0 +1,73 @@
+{
+  "id": "py-099",
+  "version": 1,
+  "language": "python",
+  "title": "Safe Calculator",
+  "difficulty": "hard",
+  "module": "errors",
+  "order": 9,
+  "concepts": [
+    "errors",
+    "strings",
+    "loops"
+  ],
+  "problem": "The first line holds n. The next n lines each hold a calculation written as a, an operator and b, separated by spaces, where the operator is one of + - * /. The slash means division rounded down to a whole number. Print the result of each line. If a line has a problem, print one message instead, using the first problem found in this order: not exactly three words gives error: bad expression; a or b not a whole number gives error: bad number; an operator that is not one of the four gives error: bad operator; dividing by zero gives error: division by zero. For example, 6 * 7 gives 42 and 5 / 0 gives error: division by zero.",
+  "starter_code": "n = int(input())\nlines = [input() for _ in range(n)]\n\n# Print the result of each line, or the message for its first problem.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "2\n6 * 7\n5 / 0",
+        "expected_output": "42\nerror: division by zero",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\n2 + x",
+        "expected_output": "error: bad number",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "4\n3 + 4\n10 - 25\n6 * -7\n-7 / 2",
+        "expected_output": "7\n-15\n-42\n-4",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "3\n5 / 0\n0 / 5\n0 / 0",
+        "expected_output": "error: division by zero\n0\nerror: division by zero",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "3\n1 +\n7\n1 + 2 3",
+        "expected_output": "error: bad expression\nerror: bad expression\nerror: bad expression",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "5\nx + 1\n1 + y\n2.5 * 2\n3 % 4\nx % 2",
+        "expected_output": "error: bad number\nerror: bad number\nerror: bad number\nerror: bad operator\nerror: bad number",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "3\n5 % 0\nx / 0\n8 ^ 2",
+        "expected_output": "error: bad operator\nerror: bad number\nerror: bad operator",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "There are four kinds of problem, and some lines have more than one at once, so the order of the checks matters. Re-read the order given in the problem.",
+    "2": "Write a function that raises ValueError with the right message for each wrong format, in the required order. Catch ZeroDivisionError separately, and show the message of the other errors.",
+    "3": "n = int(input())\nlines = [input() for _ in range(n)]\n\ndef calc(line):\n    parts = line.split()\n    if len(parts) != 3:\n        raise ValueError(\"bad expression\")\n    try:\n        a = int(parts[0])\n        b = int(parts[2])\n    except ValueError:\n        raise ValueError(\"bad number\")\n    op = parts[1]\n    if op not in (\"+\", \"-\", \"*\", \"/\"):\n        raise ValueError(\"bad operator\")\n    if op == \"+\":\n        return a + b\n    if op == \"-\":\n        return a - b\n    if op == \"*\":\n        return a * b\n    return a // b\n\nfor line in lines:\n    try:\n        print(calc(line))\n    except ZeroDivisionError:\n        print(\"error: division by zero\")\n    except ValueError as error:\n        print(\"error:\", error)"
+  },
+  "failure_explanation": "Check each line in this order: three words, whole numbers, a known operator, division by zero. The first problem found decides the message, so a line with a bad operator and a zero divisor reports the operator. Division rounds down, which for negative results means the smaller whole number. Every message starts with error and a colon."
+}

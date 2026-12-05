@@ -1,0 +1,73 @@
+{
+  "id": "py-096",
+  "version": 1,
+  "language": "python",
+  "title": "Check Each Age",
+  "difficulty": "medium",
+  "module": "errors",
+  "order": 6,
+  "concepts": [
+    "errors",
+    "conditionals",
+    "loops"
+  ],
+  "problem": "The first line holds n. The next n lines each hold an age. For each line print one word: ok if it is a whole number from 0 to 120 (both included), out of range if it is a whole number outside that, and invalid if it is not a whole number at all. For example, the lines 30, old and 130 give ok, invalid and out of range, one per line.",
+  "starter_code": "n = int(input())\nlines = [input() for _ in range(n)]\n\n# Print ok, invalid or out of range for each line.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "2\n30\nold",
+        "expected_output": "ok\ninvalid",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "2\n130\n5",
+        "expected_output": "out of range\nok",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "3\n25\nabc\n150",
+        "expected_output": "ok\ninvalid\nout of range",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "2\n0\n120",
+        "expected_output": "ok\nok",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "2\n121\n-1",
+        "expected_output": "out of range\nout of range",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "4\n7\n9x\n1e2\n119",
+        "expected_output": "ok\ninvalid\ninvalid\nok",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "1\n12.5",
+        "expected_output": "invalid",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Three outcomes are possible and they need different checks. First deal with text that is not a number, then with numbers outside the limits.",
+    "2": "Catch ValueError around the conversion and go on to the next line there. Once the conversion worked, compare the number with the limits, both of them included.",
+    "3": "n = int(input())\nlines = [input() for _ in range(n)]\n\nfor text in lines:\n    try:\n        age = int(text)\n    except ValueError:\n        print(\"invalid\")\n        continue\n    if 0 <= age <= 120:\n        print(\"ok\")\n    else:\n        print(\"out of range\")"
+  },
+  "failure_explanation": "Each line gets exactly one word. Text that is not a whole number, including decimals and things like a number with an e, is invalid. A whole number from 0 up to and including 120 is ok, and any other whole number, even a negative one, is out of range. Both ends of the range are allowed."
+}

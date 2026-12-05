@@ -1,0 +1,73 @@
+{
+  "id": "py-100",
+  "version": 1,
+  "language": "python",
+  "title": "Retry Until Valid",
+  "difficulty": "hard",
+  "module": "errors",
+  "order": 10,
+  "concepts": [
+    "errors",
+    "loops",
+    "input-output"
+  ],
+  "problem": "Keep reading lines until one holds a whole number from 1 to 100 (both included). Print got, that number, after, the count of bad tries before it, and bad tries, all separated by single spaces. A bad try is any earlier line that is not a whole number or is outside the range. If the lines run out before a good number appears, print gave up after, the count of bad tries, and bad tries. Stop reading as soon as a good number is found. For example, the lines abc, 0 and 5 give got 5 after 2 bad tries.",
+  "starter_code": "# Keep reading lines with input() until a number from 1 to 100 shows up.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "abc\n0\n5",
+        "expected_output": "got 5 after 2 bad tries",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "x\n200",
+        "expected_output": "gave up after 2 bad tries",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "abc\n0\n5\n9",
+        "expected_output": "got 5 after 2 bad tries",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "7",
+        "expected_output": "got 7 after 0 bad tries",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "x\n200\n-3",
+        "expected_output": "gave up after 3 bad tries",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "100\n5",
+        "expected_output": "got 100 after 0 bad tries",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "101\n1.5\n1",
+        "expected_output": "got 1 after 2 bad tries",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "You do not know how many lines there will be. Reading past the last line raises an error, and some lines are not numbers at all.",
+    "2": "Use a loop that never ends by itself and leave it with break. Catch EOFError around reading and ValueError around converting, and count a try as bad when the number is outside the range as well.",
+    "3": "bad = 0\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        print(\"gave up after\", bad, \"bad tries\")\n        break\n    try:\n        n = int(line)\n    except ValueError:\n        bad += 1\n        continue\n    if 1 <= n <= 100:\n        print(\"got\", n, \"after\", bad, \"bad tries\")\n        break\n    bad += 1"
+  },
+  "failure_explanation": "Keep reading until a number from 1 to 100 shows up; both ends count. Everything before it, including numbers outside the range and decimals, is a bad try. If the lines run out first, say you gave up and how many bad tries there were. Stop reading once the number is found, so later lines are never looked at."
+}

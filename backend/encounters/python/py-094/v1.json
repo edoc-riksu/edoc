@@ -1,0 +1,72 @@
+{
+  "id": "py-094",
+  "version": 1,
+  "language": "python",
+  "title": "Always Say Done",
+  "difficulty": "easy",
+  "module": "errors",
+  "order": 4,
+  "concepts": [
+    "errors",
+    "input-output"
+  ],
+  "problem": "Read one line. If it is a whole number, print ok and the number, separated by a space. Otherwise print bad input. Either way, finish by printing done on its own line. For example, 5 gives ok 5 and then done, and hello gives bad input and then done.",
+  "starter_code": "text = input()\n\n# Print ok and the number, or bad input, and always finish with done.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "5",
+        "expected_output": "ok 5\ndone",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "hello",
+        "expected_output": "bad input\ndone",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "8",
+        "expected_output": "ok 8\ndone",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "x",
+        "expected_output": "bad input\ndone",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "-2",
+        "expected_output": "ok -2\ndone",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1.5",
+        "expected_output": "bad input\ndone",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "010",
+        "expected_output": "ok 10\ndone",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Some code has to run whether or not an error happened. Python has a block made for exactly that.",
+    "2": "After try and except, add a finally block, which runs in both cases. An else block runs only when no error happened.",
+    "3": "text = input()\n\ntry:\n    n = int(text)\nexcept ValueError:\n    print(\"bad input\")\nelse:\n    print(\"ok\", n)\nfinally:\n    print(\"done\")"
+  },
+  "failure_explanation": "Print ok and the number when the line is a whole number, and bad input when it is not. In both cases the last line is done. The number is printed as a number, so leading zeros disappear, and a decimal is not a whole number."
+}
