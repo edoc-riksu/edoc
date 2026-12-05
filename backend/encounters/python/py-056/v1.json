@@ -1,0 +1,73 @@
+{
+  "id": "py-056",
+  "version": 1,
+  "language": "python",
+  "title": "A Default Greeting",
+  "difficulty": "medium",
+  "module": "functions",
+  "order": 6,
+  "concepts": [
+    "functions",
+    "strings",
+    "input-output"
+  ],
+  "problem": "The code at the bottom reads one line: either a name alone, or a name and a greeting word separated by a space. It calls greet with one or two arguments. Change greet so the greeting is an optional second parameter that defaults to Hello, and make it return the greeting, a comma, a space, the name and an exclamation mark. For example, Maya gives Hello, Maya! and Maya Welcome gives Welcome, Maya!",
+  "starter_code": "def greet(name):\n    # Add an optional second parameter called greeting, with the default Hello.\n    # Write your code here\n    pass\n\n\nparts = input().split()\nif len(parts) == 1:\n    print(greet(parts[0]))\nelse:\n    print(greet(parts[0], parts[1]))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "Maya",
+        "expected_output": "Hello, Maya!",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "Maya Welcome",
+        "expected_output": "Welcome, Maya!",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "Ann",
+        "expected_output": "Hello, Ann!",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "Ann Hi",
+        "expected_output": "Hi, Ann!",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "Zed Greetings",
+        "expected_output": "Greetings, Zed!",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "Li",
+        "expected_output": "Hello, Li!",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "Omar Salaam",
+        "expected_output": "Salaam, Omar!",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "A parameter can be given a value in advance, so the caller is allowed to leave it out. Look at how the code at the bottom calls your function in each of the two cases.",
+    "2": "Write the optional parameter in the def line with an equals sign and its default value. Inside the function, build the text the same way whichever value the greeting has.",
+    "3": "def greet(name, greeting=\"Hello\"):\n    return greeting + \", \" + name + \"!\"\n\n\nparts = input().split()\nif len(parts) == 1:\n    print(greet(parts[0]))\nelse:\n    print(greet(parts[0], parts[1]))"
+  },
+  "failure_explanation": "Both kinds of call have to work: with one argument the function uses its default greeting, and with two it uses the greeting it was given. If the second parameter has no default, the one-argument call crashes. Keep the comma after the greeting and the exclamation mark after the name."
+}

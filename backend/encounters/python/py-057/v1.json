@@ -1,0 +1,73 @@
+{
+  "id": "py-057",
+  "version": 1,
+  "language": "python",
+  "title": "Count the Vowels",
+  "difficulty": "medium",
+  "module": "functions",
+  "order": 7,
+  "concepts": [
+    "functions",
+    "strings",
+    "loops"
+  ],
+  "problem": "Write a function count_vowels(text) that returns how many vowels (a, e, i, o and u) the text contains. Capital vowels count too, and y is not a vowel. The code at the bottom reads one line of text, calls your function and prints the result. For example, Hello World gives 3.",
+  "starter_code": "def count_vowels(text):\n    # Write your code here\n    pass\n\n\nprint(count_vowels(input()))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "Hello World",
+        "expected_output": "3",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "sky",
+        "expected_output": "0",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "AEIOU",
+        "expected_output": "5",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "rhythm",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "Programming Language",
+        "expected_output": "7",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "queue",
+        "expected_output": "4",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "Why? Because I said so.",
+        "expected_output": "8",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Go through the text one character at a time and count only the ones that are vowels. Think about capital letters.",
+    "2": "A loop with a counter works. For each character, ask whether it is one of the vowels. Change the text to a single case first so you do not have to check both.",
+    "3": "def count_vowels(text):\n    total = 0\n    for ch in text.lower():\n        if ch in \"aeiou\":\n            total += 1\n    return total\n\n\nprint(count_vowels(input()))"
+  },
+  "failure_explanation": "Count every vowel, each time it appears, including capital letters, and leave y alone. Start the counter at zero so text with no vowels gives 0, and make sure the function returns the total rather than the first match."
+}

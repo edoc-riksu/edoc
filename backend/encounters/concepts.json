@@ -29,6 +29,11 @@
       "id": "lists",
       "name": "lists",
       "note": "Store several values in order and work through them by position."
+    },
+    {
+      "id": "functions",
+      "name": "functions",
+      "note": "Name a piece of code, give it inputs, and get a result back with return."
     }
   ]
 }
