@@ -1,0 +1,73 @@
+{
+  "id": "py-095",
+  "version": 1,
+  "language": "python",
+  "title": "Sum the Valid Ones",
+  "difficulty": "medium",
+  "module": "errors",
+  "order": 5,
+  "concepts": [
+    "errors",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "Read one line of tokens separated by spaces. Add up the tokens that are whole numbers (a minus or plus sign is allowed) and count the tokens that are not. Print the total, a space, and the number of skipped tokens. For example, 3 x 4 gives 7 1.",
+  "starter_code": "tokens = input().split()\n\n# Print the total of the whole numbers and how many tokens were skipped.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3 x 4",
+        "expected_output": "7 1",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "5 5.5",
+        "expected_output": "5 1",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1 2 3",
+        "expected_output": "6 0",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "a b",
+        "expected_output": "0 2",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "10 -4 x 5.5 7",
+        "expected_output": "13 2",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "-1 -2 -3",
+        "expected_output": "-6 0",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "+5 3 0x1",
+        "expected_output": "8 1",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Check each token on its own, so one bad token does not spoil the rest. Think about how to try a conversion without stopping the program.",
+    "2": "Inside the loop, try the conversion and add the number to the total; in the except part, count a skipped token instead.",
+    "3": "tokens = input().split()\n\ntotal = 0\nskipped = 0\nfor t in tokens:\n    try:\n        total += int(t)\n    except ValueError:\n        skipped += 1\nprint(total, skipped)"
+  },
+  "failure_explanation": "Add up only the tokens that are whole numbers, including negative ones and ones with a plus sign. Everything else counts as skipped, including decimals and text that only looks like a number. Go on to the next token after a bad one. Print the total, a space and the skipped count."
+}

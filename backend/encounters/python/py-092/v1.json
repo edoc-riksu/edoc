@@ -1,0 +1,72 @@
+{
+  "id": "py-092",
+  "version": 1,
+  "language": "python",
+  "title": "Divide Safely",
+  "difficulty": "easy",
+  "module": "errors",
+  "order": 2,
+  "concepts": [
+    "errors",
+    "arithmetic"
+  ],
+  "problem": "Read two integers a and b on one line. Print a divided by b, rounded down to a whole number. If b is 0, print cannot divide instead of crashing. For example, 9 3 gives 3 and 4 0 gives cannot divide.",
+  "starter_code": "a, b = map(int, input().split())\n\n# Print a divided by b rounded down, or cannot divide when b is 0.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "9 3",
+        "expected_output": "3",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "4 0",
+        "expected_output": "cannot divide",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "11 4",
+        "expected_output": "2",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "-7 2",
+        "expected_output": "-4",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "5 0",
+        "expected_output": "cannot divide",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "0 5",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "0 0",
+        "expected_output": "cannot divide",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Dividing by zero stops the program with an error. Think about how to catch that error and print a message instead.",
+    "2": "Put the division inside try and catch ZeroDivisionError with except. The double slash operator divides and rounds down.",
+    "3": "a, b = map(int, input().split())\n\ntry:\n    print(a // b)\nexcept ZeroDivisionError:\n    print(\"cannot divide\")"
+  },
+  "failure_explanation": "Divide with the double slash so the result is a whole number rounded down, which for negative results means the smaller whole number, not toward zero. Dividing by zero must print cannot divide in small letters instead of crashing, and zero divided by a normal number is just zero."
+}

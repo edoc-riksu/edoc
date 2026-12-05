@@ -1,0 +1,73 @@
+{
+  "id": "py-093",
+  "version": 1,
+  "language": "python",
+  "title": "Pick a Position",
+  "difficulty": "easy",
+  "module": "errors",
+  "order": 3,
+  "concepts": [
+    "errors",
+    "lists",
+    "input-output"
+  ],
+  "problem": "The first line holds some words separated by spaces. The second line holds a position, counting from 0, which is never negative. Print the word at that position. If the list has no word at that position, print out of range. For example, red green blue and then 1 gives green.",
+  "starter_code": "words = input().split()\nposition = int(input())\n\n# Print the word at the position, or out of range.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "red green blue\n1",
+        "expected_output": "green",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "red green\n5",
+        "expected_output": "out of range",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "a b c\n2",
+        "expected_output": "c",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "a b c\n3",
+        "expected_output": "out of range",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "solo\n0",
+        "expected_output": "solo",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "x y\n10",
+        "expected_output": "out of range",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "p q r s\n3",
+        "expected_output": "s",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Asking a list for a position that does not exist raises an error. Think about which error that is and how to catch it.",
+    "2": "Wrap the lookup in try and catch IndexError, then give the fallback text in the except part.",
+    "3": "words = input().split()\nposition = int(input())\n\ntry:\n    print(words[position])\nexcept IndexError:\n    print(\"out of range\")"
+  },
+  "failure_explanation": "Positions count from 0, so a list of three words has positions 0, 1 and 2 and nothing at position 3. Print the word when it exists; otherwise print out of range in small letters, not the last word and not an error."
+}
