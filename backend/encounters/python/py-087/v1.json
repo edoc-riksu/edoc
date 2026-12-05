@@ -1,0 +1,73 @@
+{
+  "id": "py-087",
+  "version": 1,
+  "language": "python",
+  "title": "Group by Length",
+  "difficulty": "medium",
+  "module": "dictionaries",
+  "order": 7,
+  "concepts": [
+    "dictionaries",
+    "lists",
+    "strings"
+  ],
+  "problem": "Read one line of words separated by spaces. Group the words by their length. Print one line per length, from the shortest to the longest, as the length, a colon, and then the words of that length in the order they were typed, separated by spaces. A word that appears twice is listed twice. For example, to be or not to gives 2: to be or to and then 3: not.",
+  "starter_code": "words = input().split()\n\n# Print one line per word length, shortest first: 2: to be or to\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "to be or not to",
+        "expected_output": "2: to be or to\n3: not",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "a bb",
+        "expected_output": "1: a\n2: bb",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "a",
+        "expected_output": "1: a",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "hello hi hey ok world",
+        "expected_output": "2: hi ok\n3: hey\n5: hello world",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "bb aa bb c",
+        "expected_output": "1: c\n2: bb aa bb",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "dog cat bat",
+        "expected_output": "3: dog cat bat",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "xyz ab xyzw a abc",
+        "expected_output": "1: a\n2: ab\n3: xyz abc\n4: xyzw",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Words of the same length belong together, and each length needs its own list. Think about a collection whose keys are lengths.",
+    "2": "Use a dictionary whose keys are lengths and whose values are lists of words. For each word, add it to the list for its length, creating the list the first time. Go through the keys in increasing order when printing.",
+    "3": "words = input().split()\n\ngroups = {}\nfor w in words:\n    groups.setdefault(len(w), []).append(w)\nfor length in sorted(groups):\n    print(str(length) + \":\", *groups[length])"
+  },
+  "failure_explanation": "Group by length, list the words in the order they were typed, and keep repeated words. The lines go from the shortest length to the longest, not in the order the lengths first appeared. Write each line as the length, a colon, a space and the words."
+}

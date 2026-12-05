@@ -1,0 +1,73 @@
+{
+  "id": "py-083",
+  "version": 1,
+  "language": "python",
+  "title": "Count Entries",
+  "difficulty": "easy",
+  "module": "dictionaries",
+  "order": 3,
+  "concepts": [
+    "dictionaries",
+    "loops",
+    "input-output"
+  ],
+  "problem": "The first line holds n. The next n lines each hold a key and a value, separated by a space. Store them in a dictionary, where a key that comes again replaces its old value. Print how many entries the dictionary ends up with. For example, the lines a 1, b 2 and a 3 give 2.",
+  "starter_code": "n = int(input())\nlines = [input().split() for _ in range(n)]\n\n# Store the pairs in a dictionary, then print how many entries it has.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3\na 1\nb 2\na 3",
+        "expected_output": "2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\nz 9",
+        "expected_output": "1",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1\nk v",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "3\na 1\nb 2\nc 3",
+        "expected_output": "3",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "4\nx 1\nx 2\nx 3\nx 4",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "5\na 1\nb 1\na 2\nc 1\nb 3",
+        "expected_output": "3",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "2\np q\nq p",
+        "expected_output": "2",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Each key can be stored only once, however many times it comes up. Think about what the dictionary does when a key already exists.",
+    "2": "Store every line with the key in square brackets: an existing key keeps its place and just gets a new value. The built-in len gives the number of entries.",
+    "3": "n = int(input())\nlines = [input().split() for _ in range(n)]\n\nentries = {}\nfor key, value in lines:\n    entries[key] = value\nprint(len(entries))"
+  },
+  "failure_explanation": "A key that comes again replaces its old entry instead of adding a new one, so the answer is the number of different keys, not the number of lines. Do not count values: different keys can share a value. Print only the count."
+}

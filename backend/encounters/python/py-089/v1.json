@@ -1,0 +1,73 @@
+{
+  "id": "py-089",
+  "version": 1,
+  "language": "python",
+  "title": "Two Sum",
+  "difficulty": "hard",
+  "module": "dictionaries",
+  "order": 9,
+  "concepts": [
+    "dictionaries",
+    "loops",
+    "lists"
+  ],
+  "problem": "The first line holds integers separated by spaces. The second line holds a target. Exactly one pair of different positions i and j, with i smaller than j, has numbers[i] + numbers[j] equal to the target. Print i and j separated by a space, counting positions from 0. For example, 2 7 11 15 and then 9 give 0 1, because 2 + 7 is 9.",
+  "starter_code": "numbers = list(map(int, input().split()))\ntarget = int(input())\n\n# Print the two positions i and j, as: i j\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "2 7 11 15\n9",
+        "expected_output": "0 1",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "5 1 4\n9",
+        "expected_output": "0 2",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "3 2 4\n6",
+        "expected_output": "1 2",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "3 3\n6",
+        "expected_output": "0 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "-1 -2 -3 -4 -5\n-8",
+        "expected_output": "2 4",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1 5 9 14 20\n23",
+        "expected_output": "2 3",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "0 4 3 0\n0",
+        "expected_output": "0 3",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "For each number, the partner it needs is fixed by the target. Think about how to find out quickly whether that partner has already been seen, and where.",
+    "2": "Go through the numbers once with a dictionary from each value seen so far to its position. For each number, look up the target minus that number before storing the number itself.",
+    "3": "numbers = list(map(int, input().split()))\ntarget = int(input())\n\nseen = {}\nfor j, n in enumerate(numbers):\n    if target - n in seen:\n        print(seen[target - n], j)\n        break\n    seen[n] = j"
+  },
+  "failure_explanation": "Print positions, counting from 0, not the numbers themselves, with the earlier position first. A position cannot be used twice, so check for the partner before storing the current number. The two numbers do not have to be neighbours, and they may be equal as long as they sit at different positions."
+}

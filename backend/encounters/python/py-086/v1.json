@@ -1,0 +1,73 @@
+{
+  "id": "py-086",
+  "version": 1,
+  "language": "python",
+  "title": "Most Common Word",
+  "difficulty": "medium",
+  "module": "dictionaries",
+  "order": 6,
+  "concepts": [
+    "dictionaries",
+    "strings",
+    "loops"
+  ],
+  "problem": "Read one line of words separated by spaces. Print the word that appears most often. If several words tie for the most, print the one that comes first in alphabetical order. For example, b a b a c gives a, because a and b both appear twice and a comes first.",
+  "starter_code": "words = input().split()\n\n# Print the most common word; on a tie, the alphabetically first.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "b a b a c",
+        "expected_output": "a",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "hello hello world",
+        "expected_output": "hello",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "q",
+        "expected_output": "q",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "y x x y z",
+        "expected_output": "x",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "to be or not to be",
+        "expected_output": "be",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "apple pear pear apple fig fig",
+        "expected_output": "apple",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "m n n o o o",
+        "expected_output": "o",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "First find out how often each word appears, then pick the winner. Think about what to do when two words appear equally often.",
+    "2": "Count the words with a dictionary. Find the highest count, collect the words that have it, and pick the alphabetically smallest of those.",
+    "3": "words = input().split()\n\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nbest = max(counts.values())\nprint(min(w for w in counts if counts[w] == best))"
+  },
+  "failure_explanation": "The word that appears most often wins, and when words tie the alphabetically first one is printed, not the one typed first. Print the word itself, not how many times it appears, and do not pick by word length or by alphabet alone."
+}
