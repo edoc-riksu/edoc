@@ -14,6 +14,15 @@ const VERDICT_LINES = {
   COMPILATION_ERROR: "Your code could not be read. Check the syntax."
 };
 
+/** What a timeout says instead of a list of failed tests: it was stopped, so there is nothing else to fix. */
+export const TIMEOUT_LINE =
+  "Your code took too long and was stopped. That usually means a loop that never ends, or one that does far more work than it needs to. Fix it, then submit again.";
+
+/** True when the code hit the time limit. The service then skips the remaining tests (`skipped: true`). */
+export function isTimeout(result) {
+  return result?.verdict === "TIME_LIMIT_EXCEEDED";
+}
+
 const FALLBACK_LINE = "Every miss is information. Look at what the tests expected, then try again.";
 
 /** The tests that failed, as short labels: named samples first, then one summary line for the hidden ones. */
@@ -22,7 +31,7 @@ export function missedTests(tests) {
   const samples = [];
   let hidden = 0;
   for (const t of list) {
-    if (t?.passed) continue;
+    if (t?.passed || t?.skipped) continue;
     const id = String(t?.test_id ?? "");
     const sample = /^sample-(\d+)$/.exec(id);
     if (sample) samples.push(`Sample test ${sample[1]}`);
@@ -55,12 +64,14 @@ export function victoryProps({ encounter, result, attempts, hullBefore, hullAfte
  */
 export function defeatProps({ encounter, result, attempts }) {
   const api = result?.defeat;
-  const text = api?.explanation || encounter?.explanation || VERDICT_LINES[result?.verdict] || FALLBACK_LINE;
+  const timedOut = isTimeout(result);
+  const text = timedOut ? TIMEOUT_LINE : api?.explanation || encounter?.explanation || VERDICT_LINES[result?.verdict] || FALLBACK_LINE;
   return {
     concept: api?.concept?.name || encounter?.concept?.name,
     conceptNote: api?.concept?.note || undefined,
     explanation: text,
-    failedTests: missedTests(result?.tests),
+    // A timeout is not "failed tests": the rest were never run, so naming any would only confuse.
+    failedTests: timedOut ? [] : missedTests(result?.tests),
     attempts: attempts ?? undefined
   };
 }

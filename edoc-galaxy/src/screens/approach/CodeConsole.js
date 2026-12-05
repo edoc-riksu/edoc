@@ -34,7 +34,9 @@ function getSoundPreference() {
 const VERDICT_MESSAGES = {
   WRONG_ANSWER: "One or more tests didn't match the expected output.",
   RUNTIME_ERROR: "Your code crashed while running.",
-  TIME_LIMIT_EXCEEDED: "Your code took too long to finish.",
+  // The service stops at the first timeout and skips the other tests (plan Day 52), so this is the whole
+  // message: no list of failed tests, which would only confuse.
+  TIME_LIMIT_EXCEEDED: "Time out: your code took too long and was stopped. Check for a loop that never ends, then submit again.",
   COMPILATION_ERROR: "Your code has a syntax error and couldn't run."
 };
 
@@ -329,7 +331,8 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
     }
 
     const verdictMessage = VERDICT_MESSAGES[verdict] || "Verification failed.";
-    setResult({ kind: "submit", status: "fail", tests: testResults || [], score, runtimeMs, verdictMessage });
+    const timedOut = verdict === "TIME_LIMIT_EXCEEDED";
+    setResult({ kind: "submit", status: "fail", tests: testResults || [], score, runtimeMs, verdictMessage, timedOut });
     sfx.denied();
     const nextHull = Math.max(0, hull - HULL_DAMAGE);
     onHullChange(nextHull);
@@ -497,7 +500,7 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
                 <>
                   {(result?.kind === "run" || result?.kind === "submit") && (
                     <p className="cs-result-meta">
-                      {result.kind === "submit" && result.score && <span>Score: {result.score.earned}/{result.score.total}</span>}
+                      {result.kind === "submit" && result.score && !result.timedOut && <span>Score: {result.score.earned}/{result.score.total}</span>}
                       {typeof result.runtimeMs === "number" && <span>Ran in {result.runtimeMs}ms</span>}
                     </p>
                   )}
@@ -525,19 +528,20 @@ export default function CodeConsole({ encounter, hull, onHullChange, onPass, onE
 
                   {result?.kind === "run" && (
                     <ul className="cs-tests-list">
-                      {result.tests.map((t, i) => (
+                      {result.tests.filter((t) => !t.skipped).map((t, i) => (
                         <li key={t.test_id || i} className={`cs-test cs-test--${t.passed ? "pass" : "fail"}`}>
                           {t.passed ? <CheckCircle2 size={14} aria-hidden="true" /> : <XCircle size={14} aria-hidden="true" />}
                           <div>
                             <span>Sample test {i + 1}</span>
-                            {!t.passed && (t.stderr || t.stdout) && <pre className="cs-test-output">{t.stderr || t.stdout}</pre>}
+                            {t.timed_out && <p className="cs-verdict-message">Time out: stopped at the time limit. Check for a loop that never ends. The other sample tests were not run.</p>}
+                            {!t.passed && !t.timed_out && (t.stderr || t.stdout) && <pre className="cs-test-output">{t.stderr || t.stdout}</pre>}
                           </div>
                         </li>
                       ))}
                     </ul>
                   )}
 
-                  {result?.kind === "submit" &&
+                  {result?.kind === "submit" && !result.timedOut &&
                     (() => {
                       const { sample, hidden, other } = groupTests(result.tests);
                       return (
