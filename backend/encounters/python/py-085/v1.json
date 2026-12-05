@@ -1,0 +1,73 @@
+{
+  "id": "py-085",
+  "version": 1,
+  "language": "python",
+  "title": "Word Count",
+  "difficulty": "medium",
+  "module": "dictionaries",
+  "order": 5,
+  "concepts": [
+    "dictionaries",
+    "strings",
+    "loops"
+  ],
+  "problem": "Read one line of words separated by spaces. Print each different word with how many times it appears, one per line as word count, in alphabetical order. Capital letters make different words, so The and the are two words. For example, b a b gives a 1 and then b 2.",
+  "starter_code": "words = input().split()\n\n# Print each different word and its count, in alphabetical order.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "b a b",
+        "expected_output": "a 1\nb 2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "to be to",
+        "expected_output": "be 1\nto 2",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "a",
+        "expected_output": "a 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "to be or not to be",
+        "expected_output": "be 2\nnot 1\nor 1\nto 2",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "The the THE",
+        "expected_output": "THE 1\nThe 1\nthe 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "x x x x",
+        "expected_output": "x 4",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "pear apple pear fig apple pear",
+        "expected_output": "apple 2\nfig 1\npear 3",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Each different word needs its own counter. Think about a collection that connects a word to a number.",
+    "2": "Use a dictionary with the words as keys and the counts as values; read the current count, add one, and store it back. A dictionary has no order you can rely on for output, so sort the keys before printing.",
+    "3": "words = input().split()\n\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nfor w in sorted(counts):\n    print(w, counts[w])"
+  },
+  "failure_explanation": "Count every occurrence, keeping capital and small letters apart, and print each word once with its count, as the word followed by the number. The lines must be in alphabetical order, not in the order the words first appeared, and not by how common they are."
+}

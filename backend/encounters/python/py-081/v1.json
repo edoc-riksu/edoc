@@ -1,0 +1,72 @@
+{
+  "id": "py-081",
+  "version": 1,
+  "language": "python",
+  "title": "Look It Up",
+  "difficulty": "easy",
+  "module": "dictionaries",
+  "order": 1,
+  "concepts": [
+    "dictionaries",
+    "input-output"
+  ],
+  "problem": "The dictionary ages already holds the ages of four people: ana is 31, ben is 27, cy is 45 and dee is 19. Read a name and print that person's age. If the name is not in the dictionary, print unknown. Capital and small letters make different names. For example, ben gives 27.",
+  "starter_code": "ages = {\"ana\": 31, \"ben\": 27, \"cy\": 45, \"dee\": 19}\nname = input()\n\n# Print the age, or unknown if the name is not in the dictionary.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "ben",
+        "expected_output": "27",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "eve",
+        "expected_output": "unknown",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "ana",
+        "expected_output": "31",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "dee",
+        "expected_output": "19",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "zoe",
+        "expected_output": "unknown",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "Ana",
+        "expected_output": "unknown",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "cy",
+        "expected_output": "45",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "A dictionary finds a value from its key. Think about what should happen when the key is missing.",
+    "2": "Square brackets with a missing key stop the program with an error. The get method returns a value you choose when the key is missing, so give it the word to print.",
+    "3": "ages = {\"ana\": 31, \"ben\": 27, \"cy\": 45, \"dee\": 19}\nname = input()\n\nprint(ages.get(name, \"unknown\"))"
+  },
+  "failure_explanation": "Look the name up exactly as typed: capital and small letters make different keys. For a name that is not there, print the word unknown, not an error and not None. Print only the age."
+}

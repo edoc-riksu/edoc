@@ -1,0 +1,73 @@
+{
+  "id": "py-090",
+  "version": 1,
+  "language": "python",
+  "title": "Anagram Groups",
+  "difficulty": "hard",
+  "module": "dictionaries",
+  "order": 10,
+  "concepts": [
+    "dictionaries",
+    "strings",
+    "lists"
+  ],
+  "problem": "Read one line of words separated by spaces. Words belong to the same group when they use exactly the same letters, like listen and silent. Print one line per group: the words of the group in alphabetical order, separated by spaces, with each different word listed only once. Print the groups in alphabetical order of their first word. For example, listen silent enlist google gogole gives enlist listen silent and then gogole google.",
+  "starter_code": "words = input().split()\n\n# Print one line per group of anagrams.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "listen silent enlist google gogole",
+        "expected_output": "enlist listen silent\ngogole google",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "one two three",
+        "expected_output": "one\nthree\ntwo",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "a",
+        "expected_output": "a",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "act cat tac act",
+        "expected_output": "act cat tac",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "dog god cat tac bat",
+        "expected_output": "bat\ncat tac\ndog god",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "zz z",
+        "expected_output": "z\nzz",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "ab ba abc cba bca cab",
+        "expected_output": "ab ba\nabc bca cab cba",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Words that are anagrams of each other look the same once their letters are put in order. Think about using that ordered form as the label of a group.",
+    "2": "Use a dictionary whose keys are the sorted letters of a word and whose values are lists of the words with those letters. Remove repeated words first, sort each list, then sort the lines before printing.",
+    "3": "words = input().split()\n\ngroups = {}\nfor w in set(words):\n    groups.setdefault(\"\".join(sorted(w)), []).append(w)\nlines = [\" \".join(sorted(g)) for g in groups.values()]\nfor line in sorted(lines):\n    print(line)"
+  },
+  "failure_explanation": "Two words are in one group when they have the same letters in any order, so use the word's sorted letters as the group label. List each different word once, sort the words inside each group, and print the groups ordered by their first word, not in the order they were typed."
+}

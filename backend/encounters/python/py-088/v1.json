@@ -1,0 +1,73 @@
+{
+  "id": "py-088",
+  "version": 1,
+  "language": "python",
+  "title": "Merge Inventories",
+  "difficulty": "medium",
+  "module": "dictionaries",
+  "order": 8,
+  "concepts": [
+    "dictionaries",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "Two stores list their stock. The first line holds n, followed by n lines of an item and a quantity for store A. Then a line holds m, followed by m lines of an item and a quantity for store B. Add up the quantities of every item, including items that appear several times in the same store. Print each item with its total, one per line as item quantity, in alphabetical order of the item. For example, A has apple 3 and pear 2, B has apple 4 and fig 1: the output is apple 7, fig 1 and pear 2, one per line.",
+  "starter_code": "n = int(input())\nstore_a = [input().split() for _ in range(n)]\nm = int(input())\nstore_b = [input().split() for _ in range(m)]\n\n# Print every item with its total quantity, in alphabetical order.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "2\napple 3\npear 2\n2\napple 4\nfig 1",
+        "expected_output": "apple 7\nfig 1\npear 2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\na 1\n1\nb 2",
+        "expected_output": "a 1\nb 2",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1\napple 5\n1\napple 5",
+        "expected_output": "apple 10",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "2\nfig 1\nfig 2\n1\nfig 4",
+        "expected_output": "fig 7",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "2\nz 1\ny 2\n2\nx 3\ny 4",
+        "expected_output": "x 3\ny 6\nz 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1\nonly 9\n1\nother 1",
+        "expected_output": "only 9\nother 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "3\na 1\nb 2\nc 3\n3\nc 3\nb 2\na 1",
+        "expected_output": "a 2\nb 4\nc 6",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Both stores feed one running total per item. Think about a collection that remembers a total for each item name.",
+    "2": "Go through the lines of both stores with one dictionary: the new total for an item is its old total, or 0 if it is new, plus the quantity. Turn quantities into integers, and sort the keys before printing.",
+    "3": "n = int(input())\nstore_a = [input().split() for _ in range(n)]\nm = int(input())\nstore_b = [input().split() for _ in range(m)]\n\ntotals = {}\nfor item, qty in store_a + store_b:\n    totals[item] = totals.get(item, 0) + int(qty)\nfor item in sorted(totals):\n    print(item, totals[item])"
+  },
+  "failure_explanation": "Add the quantities instead of replacing them: the same item may appear in both stores and several times inside one store, and every line counts. Items found in only one store still belong in the output. Print one line per item as the name and its total, in alphabetical order."
+}
