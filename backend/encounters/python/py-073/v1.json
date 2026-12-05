@@ -1,0 +1,72 @@
+{
+  "id": "py-073",
+  "version": 1,
+  "language": "python",
+  "title": "Shared Numbers",
+  "difficulty": "easy",
+  "module": "sets",
+  "order": 3,
+  "concepts": [
+    "sets",
+    "input-output"
+  ],
+  "problem": "Read two lines of integers. Print the numbers that appear on both lines, each once, in increasing order, separated by spaces. If there are none, print none. For example, 1 2 3 4 and then 3 4 5 6 give 3 4.",
+  "starter_code": "first = set(map(int, input().split()))\nsecond = set(map(int, input().split()))\n\n# Print the numbers that are on both lines, smallest first, or none.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "1 2 3 4\n3 4 5 6",
+        "expected_output": "3 4",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "7 8\n1 2",
+        "expected_output": "none",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1 2 3\n4 5 6",
+        "expected_output": "none",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "5 5 1\n1 5 5 9",
+        "expected_output": "1 5",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "10 -3 7\n7 10 -3 0",
+        "expected_output": "-3 7 10",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1\n1",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "9 8 7 6\n6 8",
+        "expected_output": "6 8",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Only numbers that are on both lines count. Think about a collection operation that keeps what two collections have in common.",
+    "2": "Turn each line into a set. Two sets can be combined so that only the items present in both remain. Sort the result before printing, and handle the empty case on its own.",
+    "3": "first = set(map(int, input().split()))\nsecond = set(map(int, input().split()))\n\nresult = sorted(first & second)\nif result:\n    print(*result)\nelse:\n    print(\"none\")"
+  },
+  "failure_explanation": "Keep only numbers that appear on both lines, each once, in increasing order. When nothing is shared the program must print the word none, in lower case, rather than an empty line. Numbers repeated on one line still count once."
+}

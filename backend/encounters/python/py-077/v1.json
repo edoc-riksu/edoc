@@ -1,0 +1,72 @@
+{
+  "id": "py-077",
+  "version": 1,
+  "language": "python",
+  "title": "In Exactly One",
+  "difficulty": "medium",
+  "module": "sets",
+  "order": 7,
+  "concepts": [
+    "sets",
+    "input-output"
+  ],
+  "problem": "Read two lines of integers. Print the numbers that appear on exactly one of the two lines, not on both, each once, in increasing order, separated by spaces. If there are none, print none. For example, 1 2 3 4 and then 3 4 5 6 give 1 2 5 6.",
+  "starter_code": "first = set(map(int, input().split()))\nsecond = set(map(int, input().split()))\n\n# Print the numbers on exactly one line, smallest first, or none.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "1 2 3 4\n3 4 5 6",
+        "expected_output": "1 2 5 6",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "5 6\n5 6",
+        "expected_output": "none",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1 2\n1 2",
+        "expected_output": "none",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1 2 3\n4 5 6",
+        "expected_output": "1 2 3 4 5 6",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "5 0 -5\n0",
+        "expected_output": "-5 5",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "7 7 7\n7 8",
+        "expected_output": "8",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "5 100\n1",
+        "expected_output": "1 5 100",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "A number qualifies when it is on one line or the other, but not on both. Think about which collection operation drops what the two have in common.",
+    "2": "Turn each line into a set. There is an operation that keeps the items that are in exactly one of two sets. Sort the result, and handle the empty case on its own.",
+    "3": "first = set(map(int, input().split()))\nsecond = set(map(int, input().split()))\n\nresult = sorted(first ^ second)\nif result:\n    print(*result)\nelse:\n    print(\"none\")"
+  },
+  "failure_explanation": "Keep a number only if it is on exactly one of the two lines. Numbers on both lines are dropped, and numbers repeated on one line still count once. Print the answer in increasing order, or the word none when nothing is left."
+}

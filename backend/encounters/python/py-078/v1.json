@@ -1,0 +1,73 @@
+{
+  "id": "py-078",
+  "version": 1,
+  "language": "python",
+  "title": "Subset Check",
+  "difficulty": "medium",
+  "module": "sets",
+  "order": 8,
+  "concepts": [
+    "sets",
+    "conditionals",
+    "input-output"
+  ],
+  "problem": "Read two lines of integers, A and then B. Repeated values do not matter. Print equal if A and B hold the same values; subset if every value of A is in B and B has others as well; superset if every value of B is in A and A has others as well; and neither in any other case. For example, 1 2 and then 1 2 3 give subset.",
+  "starter_code": "first = set(map(int, input().split()))\nsecond = set(map(int, input().split()))\n\n# Print equal, subset, superset or neither.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "1 2\n1 2 3",
+        "expected_output": "subset",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "5 6\n6",
+        "expected_output": "superset",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1 2 3\n3 2 1",
+        "expected_output": "equal",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "5\n5 6 7",
+        "expected_output": "subset",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "1 2 3 4\n2 3",
+        "expected_output": "superset",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1 2\n2 3 4",
+        "expected_output": "neither",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "4 4 4\n4",
+        "expected_output": "equal",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Sets can be compared with each other, much as numbers can. Think about what 'is inside' and 'has the same items' mean for two collections, and check the exact-match case first.",
+    "2": "Turn both lines into sets. Comparing two sets with equals checks for identical contents, and the less-than and greater-than comparisons check for a strict subset or superset. Test equal before the others.",
+    "3": "first = set(map(int, input().split()))\nsecond = set(map(int, input().split()))\n\nif first == second:\n    print(\"equal\")\nelif first < second:\n    print(\"subset\")\nelif first > second:\n    print(\"superset\")\nelse:\n    print(\"neither\")"
+  },
+  "failure_explanation": "Repeated numbers do not matter, so compare the different values only. Check for equal first, because identical sets are neither a strict subset nor a strict superset. Comparing sizes alone is not enough: two sets of different sizes can still share nothing, or only some values."
+}
