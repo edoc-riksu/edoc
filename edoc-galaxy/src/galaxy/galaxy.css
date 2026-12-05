@@ -283,6 +283,10 @@
 .gx-continue-v {
   color: var(--ink);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .gx-continue-m {
   color: var(--ink-soft);
