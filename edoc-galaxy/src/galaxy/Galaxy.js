@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronRight, Rocket, Settings, Shirt, User, Volume2, VolumeX, X } from "lucide-react";
 import { PLANETS, UNCHARTED, makeFrame, sampleRoute, ROUTE_D_MIN, ROUTE_D_MAX } from "./layout";
@@ -11,6 +11,7 @@ import { makeSkins, drawPlanet } from "./planet";
 import { setSoundEnabled, sfx } from "./audio";
 import { useAuth } from "../context/AuthContext";
 import { useFocusTrap } from "../hooks/useFocusTrap";
+import { continuePill, planetProgress } from "./continuePill";
 import Button from "../ui/Button";
 import Panel from "../ui/Panel";
 import Segmented from "../ui/Segmented";
@@ -127,6 +128,31 @@ export default function Galaxy() {
   const signOutCancelRef = useRef(null);
 
   useFocusTrap(signOutDialogRef, signOutOpen, () => closeSignOutDialog());
+
+  // The "Continue" pill and the "% charted" figures read the pilot's real progress (the same numbers the profile and module list
+  // use), never made-up text.
+  const [progressModules, setProgressModules] = useState(null);
+  const pill = useMemo(() => continuePill(progressModules), [progressModules]);
+  const progress = useMemo(() => planetProgress(progressModules), [progressModules]);
+  const chartedPct = (pl) => progress[pl.id]?.percent ?? 0;
+  useEffect(() => {
+    if (!user) {
+      setProgressModules(null);
+      return undefined;
+    }
+    let cancelled = false;
+    fetch("/api/auth/stats", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) setProgressModules(data?.stats?.modules ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) setProgressModules(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   useEffect(() => {
     if (!signOutOpen) return undefined;
@@ -619,10 +645,11 @@ export default function Galaxy() {
   };
 
   const p = PLANETS[sel];
-  const pct = p.charted ? p.mastery : 0;
+  const pct = p.charted ? chartedPct(p) : 0;
   const cardTitle = p.name ? p.name.toUpperCase() : "UNKNOWN";
+  const realModules = progress[p.id]?.modules;
   const cardSub = p.name
-    ? `Planet ${sel + 1} · ${p.lessons} modules · ${p.charted ? `${p.mastery}% charted` : "Uncharted"}`
+    ? [`Planet ${sel + 1}`, p.charted && realModules ? `${realModules} ${realModules === 1 ? "module" : "modules"}` : null, p.charted ? `${pct}% charted` : "Uncharted"].filter(Boolean).join(" · ")
     : `Planet ${sel + 1} · Not yet mapped`;
 
   return (
@@ -641,7 +668,7 @@ export default function Galaxy() {
             <button
               type="button"
               className="gx-hit"
-              aria-label={`${pl.name || "Unknown world"}, planet ${i + 1}${pl.charted ? `, ${pl.mastery}% charted` : ", uncharted"}`}
+              aria-label={`${pl.name || "Unknown world"}, planet ${i + 1}${pl.charted ? `, ${chartedPct(pl)}% charted` : ", uncharted"}`}
               aria-pressed={i === sel}
               onPointerEnter={(e) => {
                 if (e.pointerType === "mouse") {
@@ -663,7 +690,7 @@ export default function Galaxy() {
             <span className="gx-badge">
               <RingedBadge />
             </span>
-            <span className="gx-label-text">{pl.charted ? `${pl.mastery}% charted` : "Uncharted"}</span>
+            <span className="gx-label-text">{pl.charted ? `${chartedPct(pl)}% charted` : "Uncharted"}</span>
           </div>
         ))}
       </div>
@@ -779,12 +806,14 @@ export default function Galaxy() {
       </Panel>
 
       {/* continue pill */}
-      <button type="button" className="gx-continue" data-nodrag onClick={() => startFly(0)}>
-        <span className="gx-continue-k">Continue</span>
-        <span className="gx-continue-v">Loops</span>
-        <span className="gx-continue-m">Encounter 3 of 7</span>
-        <ChevronRight size={16} aria-hidden="true" />
-      </button>
+      {pill && (
+        <button type="button" className="gx-continue" data-nodrag onClick={() => startFly(0)}>
+          <span className="gx-continue-k">{pill.key}</span>
+          <span className="gx-continue-v">{pill.value}</span>
+          <span className="gx-continue-m">{pill.meta}</span>
+          <ChevronRight size={16} aria-hidden="true" />
+        </button>
+      )}
 
       {/* progress dots */}
       <nav className="gx-dots" aria-label="Planets" data-nodrag>
