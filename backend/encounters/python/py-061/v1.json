@@ -1,0 +1,72 @@
+{
+  "id": "py-061",
+  "version": 1,
+  "language": "python",
+  "title": "Swap Two Values",
+  "difficulty": "easy",
+  "module": "tuples",
+  "order": 1,
+  "concepts": [
+    "tuples",
+    "input-output"
+  ],
+  "problem": "Read two integers a and b on one line. Swap them with a single tuple assignment, with no third variable, then print a and b separated by a space. For example, 3 8 gives 8 3.",
+  "starter_code": "a, b = map(int, input().split())\n\n# Swap a and b in one line, without a third variable.\n# Write your code here\n\nprint(a, b)\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3 8",
+        "expected_output": "8 3",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "-1 4",
+        "expected_output": "4 -1",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1 2",
+        "expected_output": "2 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "-5 10",
+        "expected_output": "10 -5",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "0 7",
+        "expected_output": "7 0",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "100 -100",
+        "expected_output": "-100 100",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "42 17",
+        "expected_output": "17 42",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Python can assign to several names in a single line. Think about what happens to the old values when both names get their new values at the same moment.",
+    "2": "Put both names on the left of the equals sign, separated by a comma, and the two new values on the right in the swapped order. The whole right side is worked out before anything is assigned.",
+    "3": "a, b = map(int, input().split())\n\na, b = b, a\n\nprint(a, b)"
+  },
+  "failure_explanation": "Both numbers must trade places, so the first number printed is the old b and the second is the old a. Assigning one name from the other first loses the original value, so use one tuple assignment, and print a before b after the swap."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "py-066",
+  "version": 1,
+  "language": "python",
+  "title": "Sort by Score",
+  "difficulty": "medium",
+  "module": "tuples",
+  "order": 6,
+  "concepts": [
+    "tuples",
+    "lists",
+    "loops"
+  ],
+  "problem": "The first line holds n. Each of the next n lines holds a name (one word) and an integer score. Print the names, one per line, with the highest score first. When two scores are equal, put the names in alphabetical order. For example, ana 5, ben 9 and cy 5 give ben, then ana, then cy.",
+  "starter_code": "n = int(input())\nplayers = []\nfor _ in range(n):\n    name, score = input().split()\n    players.append((name, int(score)))\n\n# Print the names, one per line: highest score first, ties in alphabetical order.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3\nana 5\nben 9\ncy 5",
+        "expected_output": "ben\nana\ncy",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "2\nzed 1\namy 1",
+        "expected_output": "amy\nzed",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "3\nzed 5\nann 5\nbob 9",
+        "expected_output": "bob\nann\nzed",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1\nsolo 0",
+        "expected_output": "solo",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "4\nd 1\nc 1\nb 1\na 1",
+        "expected_output": "a\nb\nc\nd",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "5\nmia 80\nleo 95\nzoe 80\nabe 95\nkim 60",
+        "expected_output": "abe\nleo\nmia\nzoe\nkim",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "3\nx -5\ny 10\nz -5",
+        "expected_output": "y\nx\nz",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Each player is a name and a score kept together. Sorting needs one rule for the order and a second rule for players with equal scores.",
+    "2": "Sort with a key that is itself a tuple: tuples are compared item by item, and the second item only matters when the first ones are equal. To put the highest score first, make the score negative inside the key.",
+    "3": "n = int(input())\nplayers = []\nfor _ in range(n):\n    name, score = input().split()\n    players.append((name, int(score)))\n\nfor name, score in sorted(players, key=lambda p: (-p[1], p[0])):\n    print(name)"
+  },
+  "failure_explanation": "The highest score goes first, and players with the same score must be in alphabetical order. A sort by score alone leaves tied players in the order they were typed. Print only the names, one per line."
+}

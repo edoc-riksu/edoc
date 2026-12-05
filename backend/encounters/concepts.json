@@ -1,6 +1,11 @@
 {
   "concepts": [
     {
+      "id": "tuples",
+      "name": "tuples",
+      "note": "Group a few values together in a fixed order, unpack them, and compare or sort them as one item."
+    },
+    {
       "id": "input-output",
       "name": "input/output",
       "note": "Read input, process values, and print the result."
