@@ -1,0 +1,72 @@
+{
+  "id": "py-071",
+  "version": 1,
+  "language": "python",
+  "title": "Count Distinct",
+  "difficulty": "easy",
+  "module": "sets",
+  "order": 1,
+  "concepts": [
+    "sets",
+    "input-output"
+  ],
+  "problem": "Read integers separated by spaces on one line. Print how many different values they contain. For example, 4 7 4 1 7 gives 3.",
+  "starter_code": "numbers = list(map(int, input().split()))\n\n# Print how many different values there are.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "4 7 4 1 7",
+        "expected_output": "3",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "2 2 2",
+        "expected_output": "1",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "5",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1 1 1 1",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "3 2 1",
+        "expected_output": "3",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "-1 1 -1 1 0",
+        "expected_output": "3",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "10 20 10 30 20 40 10",
+        "expected_output": "4",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Some values appear more than once, but each different value should be counted only once. Think about a collection that never keeps duplicates.",
+    "2": "A set keeps just one copy of each value. Turn the numbers into a set, then count how many items it holds.",
+    "3": "numbers = list(map(int, input().split()))\n\nprint(len(set(numbers)))"
+  },
+  "failure_explanation": "Count each different value once, however many times it appears: the same value twice still counts as one. Negative numbers and zero count as values too, and a single number gives 1. Print only the count."
+}
