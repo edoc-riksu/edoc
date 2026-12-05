@@ -35,9 +35,7 @@ export default async function PlanetPage({ params }) {
         <p className="t-body">
           {approach
             ? `${approach.moduleTitle ? `${approach.moduleTitle}: ` : ""}${approach.count} ${approach.count === 1 ? "obstacle" : "obstacles"} on the way in. Clear them, then land.`
-            : p.charted
-              ? `${p.lessons} modules, ${p.mastery}% charted. Clear the obstacles on the way in, then land.`
-              : `${p.lessons} modules, still uncharted. Clear the obstacles on the way in, then land.`}
+            : `${p.name} is still uncharted.`}
         </p>
         <div className="shell-actions">
           {approach && <Button href={`/planet/${id}/course`}>Begin approach</Button>}
