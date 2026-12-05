@@ -1,0 +1,73 @@
+{
+  "id": "py-051",
+  "version": 1,
+  "language": "python",
+  "title": "Greet by Name",
+  "difficulty": "easy",
+  "module": "functions",
+  "order": 1,
+  "concepts": [
+    "functions",
+    "strings",
+    "input-output"
+  ],
+  "problem": "Write a function greet(name) that returns the word Hello, a comma, a space, the name and an exclamation mark. The code at the bottom reads a name, calls your function and prints what it returns. For example, the name Maya gives Hello, Maya!",
+  "starter_code": "def greet(name):\n    # Write your code here\n    pass\n\n\nprint(greet(input()))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "Maya",
+        "expected_output": "Hello, Maya!",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "Sam Lee",
+        "expected_output": "Hello, Sam Lee!",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "Ann",
+        "expected_output": "Hello, Ann!",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "Zed",
+        "expected_output": "Hello, Zed!",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "Mary Jane Watson",
+        "expected_output": "Hello, Mary Jane Watson!",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "x",
+        "expected_output": "Hello, x!",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "DR. NO",
+        "expected_output": "Hello, DR. NO!",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "A function hands a value back to whoever called it. Think about what text it has to hand back here, and which keyword does the handing back.",
+    "2": "Join the pieces of text together with + and use return so the caller receives the result. If the function only prints, the line at the bottom prints None as well.",
+    "3": "def greet(name):\n    return \"Hello, \" + name + \"!\"\n\n\nprint(greet(input()))"
+  },
+  "failure_explanation": "The function has to return the greeting, not print it: the line at the bottom prints whatever comes back, so a function that prints on its own shows None as well. Check the comma after the greeting word, the single space, and the exclamation mark directly after the name."
+}

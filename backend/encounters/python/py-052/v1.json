@@ -1,0 +1,73 @@
+{
+  "id": "py-052",
+  "version": 1,
+  "language": "python",
+  "title": "Square It",
+  "difficulty": "easy",
+  "module": "functions",
+  "order": 2,
+  "concepts": [
+    "functions",
+    "arithmetic",
+    "input-output"
+  ],
+  "problem": "Write a function square(n) that returns n multiplied by itself. The code at the bottom reads an integer, calls your function and prints the result. The number can be negative. For example, 7 gives 49.",
+  "starter_code": "def square(n):\n    # Write your code here\n    pass\n\n\nprint(square(int(input())))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "7",
+        "expected_output": "49",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "-3",
+        "expected_output": "9",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "0",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "-12",
+        "expected_output": "144",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1000",
+        "expected_output": "1000000",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "25",
+        "expected_output": "625",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Squaring a number means multiplying it by itself. The function has to give the answer back to the caller.",
+    "2": "Use return with a multiplication. Think about what a minus times a minus gives, because the input can be negative.",
+    "3": "def square(n):\n    return n * n\n\n\nprint(square(int(input())))"
+  },
+  "failure_explanation": "Return the number multiplied by itself, so the answer is never negative, even for a negative input. Check that the function returns a number rather than printing it, and that zero and one still work."
+}
