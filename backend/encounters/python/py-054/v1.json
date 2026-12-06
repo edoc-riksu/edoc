@@ -1,0 +1,73 @@
+{
+  "id": "py-054",
+  "version": 1,
+  "language": "python",
+  "title": "Is It Even?",
+  "difficulty": "easy",
+  "module": "functions",
+  "order": 4,
+  "concepts": [
+    "functions",
+    "arithmetic",
+    "conditionals"
+  ],
+  "problem": "Write a function is_even(n) that returns True when n is even and False when it is odd. Zero and negative numbers count too. The code at the bottom reads an integer, calls your function and prints what it returns. For example, 10 gives True and 7 gives False.",
+  "starter_code": "def is_even(n):\n    # Write your code here\n    pass\n\n\nprint(is_even(int(input())))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "10",
+        "expected_output": "True",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "7",
+        "expected_output": "False",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "0",
+        "expected_output": "True",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "-3",
+        "expected_output": "False",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "-8",
+        "expected_output": "True",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "1",
+        "expected_output": "False",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "123456",
+        "expected_output": "True",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "A whole number is even when dividing it by 2 leaves nothing over. Which operator gives you what is left over?",
+    "2": "The remainder operator % gives what is left after a division. Compare the result with zero. A comparison is already a True or False value, so the function can return it directly.",
+    "3": "def is_even(n):\n    return n % 2 == 0\n\n\nprint(is_even(int(input())))"
+  },
+  "failure_explanation": "Return the value True or False, not a number or text. The remainder test works for zero and for negative numbers too, so do not ask for the number to be positive."
+}

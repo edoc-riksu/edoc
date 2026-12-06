@@ -1,0 +1,73 @@
+{
+  "id": "py-055",
+  "version": 1,
+  "language": "python",
+  "title": "Factorial",
+  "difficulty": "medium",
+  "module": "functions",
+  "order": 5,
+  "concepts": [
+    "functions",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "Write a function factorial(n) that returns the factorial of n: the product of all whole numbers from 1 up to n. The factorial of 0 is 1. The code at the bottom reads n (from 0 to 12), calls your function and prints the result. For example, 5 gives 120, because 5 * 4 * 3 * 2 * 1 is 120.",
+  "starter_code": "def factorial(n):\n    # Write your code here\n    pass\n\n\nprint(factorial(int(input())))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "5",
+        "expected_output": "120",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "3",
+        "expected_output": "6",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "0",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "7",
+        "expected_output": "5040",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "10",
+        "expected_output": "3628800",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "12",
+        "expected_output": "479001600",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Start from a result of 1 and multiply it by each whole number up to n in turn. Think about what should come back when there is nothing to multiply.",
+    "2": "Use a loop, or let the function call itself with a smaller number. Either way, decide the answer for the smallest case first and make sure it is 1 and not 0.",
+    "3": "def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\n\nprint(factorial(int(input())))"
+  },
+  "failure_explanation": "Start the result at 1, not 0, or every answer will be 0. The factorial of 0 and of 1 are both 1, so make sure your loop or your recursion handles them without crashing. Include n itself in the product and print only the number."
+}

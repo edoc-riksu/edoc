@@ -1,0 +1,73 @@
+{
+  "id": "py-059",
+  "version": 1,
+  "language": "python",
+  "title": "Largest Shared Divisor",
+  "difficulty": "hard",
+  "module": "functions",
+  "order": 9,
+  "concepts": [
+    "functions",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "Write a function gcd(a, b) that returns the greatest common divisor of two positive integers: the largest number that divides both of them exactly. The code at the bottom reads two integers on one line, calls your function and prints the result. For example, 12 18 gives 6.",
+  "starter_code": "def gcd(a, b):\n    # Write your code here\n    pass\n\n\na, b = map(int, input().split())\nprint(gcd(a, b))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "12 18",
+        "expected_output": "6",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "7 5",
+        "expected_output": "1",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "100 75",
+        "expected_output": "25",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "9 9",
+        "expected_output": "9",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "17 34",
+        "expected_output": "17",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "48 180",
+        "expected_output": "12",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "1071 462",
+        "expected_output": "21",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "The answer can never be bigger than the smaller of the two numbers. Think of a way to test candidates, or a way to make the problem smaller step by step.",
+    "2": "Euclid's idea: the answer for a and b is the same as the answer for b and the remainder of a divided by b. Repeat until the remainder is zero. A loop or a function that calls itself both work.",
+    "3": "def gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\n\na, b = map(int, input().split())\nprint(gcd(a, b))"
+  },
+  "failure_explanation": "Find the largest number that divides both, not the smallest one that does and not their product. If one number divides the other the answer is the smaller number, and if the two are equal it is that number. Repeating the step of replacing the pair by the second number and the remainder, until the remainder is zero, covers every case."
+}

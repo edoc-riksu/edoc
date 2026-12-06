@@ -1,0 +1,73 @@
+{
+  "id": "py-060",
+  "version": 1,
+  "language": "python",
+  "title": "Fibonacci Number",
+  "difficulty": "hard",
+  "module": "functions",
+  "order": 10,
+  "concepts": [
+    "functions",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "The Fibonacci sequence starts 0, 1 and then every number is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8, and so on. Write a function fib(n) that returns the n-th number, counting from 0, so fib(0) is 0 and fib(1) is 1. The code at the bottom reads n (from 0 to 25), calls your function and prints the result. For example, 6 gives 8.",
+  "starter_code": "def fib(n):\n    # Write your code here\n    pass\n\n\nprint(fib(int(input())))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "6",
+        "expected_output": "8",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "10",
+        "expected_output": "55",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "0",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "2",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "20",
+        "expected_output": "6765",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "25",
+        "expected_output": "75025",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Each number depends on the two before it. Decide the first two answers by hand, then think about how to get any later one from earlier ones.",
+    "2": "Keep the previous two numbers in two variables and update both in a loop, or have the function call itself for the two smaller positions. Either way the first two cases have to be handled on their own.",
+    "3": "def fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\n\nprint(fib(int(input())))"
+  },
+  "failure_explanation": "Count from zero: the first number is 0, so the answer for position 1 is 1 and for position 2 it is also 1. A version that starts from 1 and 1 is shifted by one place and is wrong for every input. Make sure the smallest positions are handled without crashing, and print only the number."
+}

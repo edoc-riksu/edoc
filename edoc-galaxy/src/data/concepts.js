@@ -9,7 +9,8 @@ export const CONCEPTS = {
   loops: { id: "loops", name: "loops", note: "Repeat an action for a sequence of values." },
   conditionals: { id: "conditionals", name: "conditionals", note: "Choose an action based on a condition." },
   strings: { id: "strings", name: "strings", note: "Work with text: letters, words, slicing and joining." },
-  lists: { id: "lists", name: "lists", note: "Store several values in order and work through them by position." }
+  lists: { id: "lists", name: "lists", note: "Store several values in order and work through them by position." },
+  functions: { id: "functions", name: "functions", note: "Name a piece of code, give it inputs, and get a result back with return." }
 };
 
 /** A concept the list doesn't know yet still gets a readable name, with no note. */

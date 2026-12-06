@@ -1,0 +1,73 @@
+{
+  "id": "py-053",
+  "version": 1,
+  "language": "python",
+  "title": "The Bigger One",
+  "difficulty": "easy",
+  "module": "functions",
+  "order": 3,
+  "concepts": [
+    "functions",
+    "conditionals",
+    "input-output"
+  ],
+  "problem": "Write a function bigger(a, b) that returns the larger of two integers. If they are equal, return that value. The code at the bottom reads two integers on one line, calls your function and prints the result. For example, 3 9 gives 9.",
+  "starter_code": "def bigger(a, b):\n    # Write your code here\n    pass\n\n\na, b = map(int, input().split())\nprint(bigger(a, b))\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3 9",
+        "expected_output": "9",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "8 2",
+        "expected_output": "8",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "5 5",
+        "expected_output": "5",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "-4 -9",
+        "expected_output": "-4",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "0 -1",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "100 1000",
+        "expected_output": "1000",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "1000 100",
+        "expected_output": "1000",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Compare the two numbers inside the function and decide which one to hand back. Think about what should happen when they are equal.",
+    "2": "Use an if statement with a return on each path. Make sure every path through the function returns something, including the case where the numbers are equal.",
+    "3": "def bigger(a, b):\n    if a >= b:\n        return a\n    return b\n\n\na, b = map(int, input().split())\nprint(bigger(a, b))"
+  },
+  "failure_explanation": "Return the larger number, not both and not the smaller one. Make sure the function still returns something when the two numbers are equal, and remember that when both are negative the larger one is the one closest to zero."
+}
