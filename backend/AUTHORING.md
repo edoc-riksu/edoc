@@ -116,7 +116,7 @@ staging.
 
 A module is one topic on the planet map. Every module has **8 to 10
 encounters**, and there must be at least two modules; `pytest tests/unit`
-fails otherwise. Today there are five:
+fails otherwise. Today there are ten:
 
 | Module | Encounters | Difficulty |
 | --- | --- | --- |
@@ -125,6 +125,11 @@ fails otherwise. Today there are five:
 | `conditions` | py-021 to py-030 | easy, medium, then hard |
 | `strings` | py-031 to py-040 | easy, medium, then hard |
 | `lists` | py-041 to py-048 (8, room for 2 more) | easy, medium, then hard |
+| `functions` | py-051 to py-060 | easy, medium, then hard |
+| `tuples` | py-061 to py-070 | easy, medium, then hard |
+| `sets` | py-071 to py-080 | easy, medium, then hard |
+| `dictionaries` | py-081 to py-090 | easy, medium, then hard |
+| `errors` | py-091 to py-100 | easy, medium, then hard |
 
 The list endpoint and the seed order the modules by the lowest encounter id each
 one holds, so a new module's first encounter must have a higher id than every
