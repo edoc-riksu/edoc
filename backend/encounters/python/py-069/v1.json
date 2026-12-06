@@ -1,0 +1,73 @@
+{
+  "id": "py-069",
+  "version": 1,
+  "language": "python",
+  "title": "Run-Length Pairs",
+  "difficulty": "hard",
+  "module": "tuples",
+  "order": 9,
+  "concepts": [
+    "tuples",
+    "strings",
+    "loops"
+  ],
+  "problem": "Read one line of lowercase letters. Split it into runs, where a run is the same letter repeated in a row, and describe each run as a pair (letter, count). Print the pairs on one line as the letter followed by its count, separated by spaces. The same letter later in the text starts a new run. For example, aaabccdd gives a3 b1 c2 d2.",
+  "starter_code": "text = input()\npairs = []\n\n# Build the list of (letter, count) pairs, one for each run of the same letter.\n# Then print them as: a3 b1 c2 d2\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "aaabccdd",
+        "expected_output": "a3 b1 c2 d2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "zzz",
+        "expected_output": "z3",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "a",
+        "expected_output": "a1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "abab",
+        "expected_output": "a1 b1 a1 b1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "zzzzzzzzzz",
+        "expected_output": "z10",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "aabbbaa",
+        "expected_output": "a2 b3 a2",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "xyzzyx",
+        "expected_output": "x1 y1 z2 y1 x1",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Walk through the letters one at a time and compare each with the one before it. A pair is finished when the letter changes.",
+    "2": "Keep a list of pairs. For each letter, either add one to the count of the last pair, when it is the same letter, or start a new pair with a count of 1. A tuple cannot be changed, so replace the last pair with a new one.",
+    "3": "text = input()\npairs = []\n\nfor ch in text:\n    if pairs and pairs[-1][0] == ch:\n        pairs[-1] = (ch, pairs[-1][1] + 1)\n    else:\n        pairs.append((ch, 1))\nprint(*[letter + str(count) for letter, count in pairs])"
+  },
+  "failure_explanation": "Each run of the same letter is its own pair, and the same letter appearing again later starts a new pair, so a text like abcab has five pairs, not three. Every pair is printed with its count, even when the count is 1, and the pairs keep the order in which the runs appear."
+}

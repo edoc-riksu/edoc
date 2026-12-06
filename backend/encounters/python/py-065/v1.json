@@ -1,0 +1,73 @@
+{
+  "id": "py-065",
+  "version": 1,
+  "language": "python",
+  "title": "Closest to the Origin",
+  "difficulty": "medium",
+  "module": "tuples",
+  "order": 5,
+  "concepts": [
+    "tuples",
+    "lists",
+    "arithmetic"
+  ],
+  "problem": "The first line holds n, the number of points. Each of the next n lines holds two integers x and y. Print the point closest to the origin, as x y. Compare x * x + y * y; there is no need for a square root. If two points are equally close, print the one that came first. For example, the points 3 4, -1 2 and 5 0 give -1 2.",
+  "starter_code": "n = int(input())\npoints = []\nfor _ in range(n):\n    x, y = map(int, input().split())\n    points.append((x, y))\n\n# Print the point closest to the origin, as: x y\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3\n3 4\n-1 2\n5 0",
+        "expected_output": "-1 2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "2\n0 0\n1 1",
+        "expected_output": "0 0",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1\n9 9",
+        "expected_output": "9 9",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "2\n3 0\n2 2",
+        "expected_output": "2 2",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "3\n-3 -3\n0 4\n4 0",
+        "expected_output": "0 4",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "4\n1 1\n-1 -1\n1 -1\n-1 1",
+        "expected_output": "1 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "3\n10 0\n0 -9\n7 7",
+        "expected_output": "0 -9",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Each point is a pair of numbers kept together as a tuple. Think about how to tell which pair is nearest the origin, and about which one to keep when two are equally near.",
+    "2": "Use the built-in that finds the smallest item, and tell it how to score each point with a key. Score a point by x times x plus y times y, so a negative coordinate counts the same as a positive one.",
+    "3": "n = int(input())\npoints = []\nfor _ in range(n):\n    x, y = map(int, input().split())\n    points.append((x, y))\n\nbest = min(points, key=lambda p: p[0] * p[0] + p[1] * p[1])\nprint(best[0], best[1])"
+  },
+  "failure_explanation": "Measure every point by x squared plus y squared, so a negative coordinate counts the same as a positive one, and keep the first point when two are equally close. Print the point itself, as two numbers separated by a space, not its distance."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "py-068",
+  "version": 1,
+  "language": "python",
+  "title": "Rotate a Tuple",
+  "difficulty": "medium",
+  "module": "tuples",
+  "order": 8,
+  "concepts": [
+    "tuples",
+    "lists",
+    "arithmetic"
+  ],
+  "problem": "The first line holds integers separated by spaces; they are stored in a tuple. The second line holds k. Move the first k items to the end, keeping their order, and print the result on one line separated by spaces. k can be bigger than the number of items; going all the way around changes nothing. For example, 1 2 3 4 5 and then 2 gives 3 4 5 1 2.",
+  "starter_code": "numbers = tuple(map(int, input().split()))\nk = int(input())\n\n# Print the tuple with its first k items moved to the end.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "1 2 3 4 5\n2",
+        "expected_output": "3 4 5 1 2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "6 7\n1",
+        "expected_output": "7 6",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1 2 3\n0",
+        "expected_output": "1 2 3",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1 2 3\n3",
+        "expected_output": "1 2 3",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "10 20 30 40\n7",
+        "expected_output": "40 10 20 30",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "5\n4",
+        "expected_output": "5",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "9 8 7 6 5 4\n8",
+        "expected_output": "7 6 5 4 9 8",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Slicing works on tuples just like on lists, and two tuples can be joined with a plus sign. Think about which part has to move to the end.",
+    "2": "Cut the tuple at position k: the part from k onward comes first, then the part before k. If k can be bigger than the length, reduce it with the remainder operator first.",
+    "3": "numbers = tuple(map(int, input().split()))\nk = int(input())\n\nk = k % len(numbers)\nrotated = numbers[k:] + numbers[:k]\nprint(*rotated)"
+  },
+  "failure_explanation": "Rotating left by k means the item at position k becomes the first item. If k is as big as the length or bigger, going around fully changes nothing, so use k modulo the length. Print the items on one line separated by single spaces, without brackets or commas."
+}

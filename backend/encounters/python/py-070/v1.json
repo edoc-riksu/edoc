@@ -1,0 +1,73 @@
+{
+  "id": "py-070",
+  "version": 1,
+  "language": "python",
+  "title": "Leaderboard Ranks",
+  "difficulty": "hard",
+  "module": "tuples",
+  "order": 10,
+  "concepts": [
+    "tuples",
+    "lists",
+    "loops"
+  ],
+  "problem": "The first line holds n. Each of the next n lines holds a name (one word) and an integer score. Print one line per player as rank name score, with the highest score first and equal scores in alphabetical order of name. Players with the same score share a rank, and the next rank skips ahead: 1, 2, 2, 4. For example, ana 90, ben 80, cy 80 and dee 70 give 1 ana 90, 2 ben 80, 2 cy 80 and 4 dee 70, one per line.",
+  "starter_code": "n = int(input())\nplayers = []\nfor _ in range(n):\n    name, score = input().split()\n    players.append((name, int(score)))\n\n# Print one line per player: rank name score\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "4\nana 90\nben 80\ncy 80\ndee 70",
+        "expected_output": "1 ana 90\n2 ben 80\n2 cy 80\n4 dee 70",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "2\nzed 5\namy 5",
+        "expected_output": "1 amy 5\n1 zed 5",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1\nsolo 10",
+        "expected_output": "1 solo 10",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "3\nc 7\nb 7\na 7",
+        "expected_output": "1 a 7\n1 b 7\n1 c 7",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "5\nmo 50\nli 60\nvu 50\nan 60\njo 40",
+        "expected_output": "1 an 60\n1 li 60\n3 mo 50\n3 vu 50\n5 jo 40",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "4\nq 3\nr 2\ns 1\nt 0",
+        "expected_output": "1 q 3\n2 r 2\n3 s 1\n4 t 0",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "6\nz 9\ny 8\nx 8\nw 8\nv 7\nu 7",
+        "expected_output": "1 z 9\n2 w 8\n2 x 8\n2 y 8\n5 u 7\n5 v 7",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Sort first, then hand out ranks while walking through the sorted players. Players with equal scores must get equal ranks.",
+    "2": "Sort with a key that is a tuple of the negative score and then the name. While going through the sorted list, remember the previous score: when the score changes, the rank becomes the player's position in the list, otherwise it stays the same.",
+    "3": "n = int(input())\nplayers = []\nfor _ in range(n):\n    name, score = input().split()\n    players.append((name, int(score)))\n\nordered = sorted(players, key=lambda p: (-p[1], p[0]))\nrank = 0\nprevious = None\nfor position, (name, score) in enumerate(ordered, start=1):\n    if score != previous:\n        rank = position\n        previous = score\n    print(rank, name, score)"
+  },
+  "failure_explanation": "Equal scores share one rank, and the next different score takes the place it would have had if nobody had tied, so after two players share rank 2 the next one is rank 4, not 3. Players with the same score appear in alphabetical order. Print the rank, the name and the score on one line, separated by spaces."
+}

@@ -1,0 +1,72 @@
+{
+  "id": "py-064",
+  "version": 1,
+  "language": "python",
+  "title": "Position of a Value",
+  "difficulty": "easy",
+  "module": "tuples",
+  "order": 4,
+  "concepts": [
+    "tuples",
+    "input-output"
+  ],
+  "problem": "The first line holds different integers separated by spaces; they are stored in a tuple. The second line holds one of them. Print its position, counting from 0. For example, 10 20 30 and then 20 gives 1.",
+  "starter_code": "numbers = tuple(map(int, input().split()))\ntarget = int(input())\n\n# Print the position of target in numbers, counting from 0.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "10 20 30\n20",
+        "expected_output": "1",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "8 6 4 2\n8",
+        "expected_output": "0",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "5 9 2\n5",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "5 9 2\n2",
+        "expected_output": "2",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "-4 8 0 3\n0",
+        "expected_output": "2",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "100\n100",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "7 6 5 4 3 2 1\n3",
+        "expected_output": "4",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Every item in a tuple has a position, starting at zero. Think about asking the tuple where a value lives.",
+    "2": "Tuples have a method that returns the position of the first item equal to a value. You give it the value you are looking for.",
+    "3": "numbers = tuple(map(int, input().split()))\ntarget = int(input())\n\nprint(numbers.index(target))"
+  },
+  "failure_explanation": "Positions start at 0, so the first item is at position 0, not 1. Print the position, not the value you searched for, and make sure the value is read as an integer so it matches the items in the tuple."
+}
