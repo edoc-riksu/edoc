@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { missedTests, victoryProps, defeatProps } from "./resultProps";
+import { missedTests, victoryProps, defeatProps, isTimeout, TIMEOUT_LINE } from "./resultProps";
 
 const ENC = { id: "py-001", title: "Sum of Two Integers", concept: { id: "input-output", name: "input/output" }, explanation: "Convert to integers, then print the sum." };
 const ACCEPTED = {
@@ -90,5 +90,43 @@ describe("defeatProps", () => {
 
   it("names the concept from the encounter when the result has no defeat object", () => {
     expect(defeatProps({ encounter: ENC, result: WRONG, attempts: 3 })).toMatchObject({ concept: "input/output", failedTests: ["Sample test 2", "2 hidden tests"], attempts: 3 });
+  });
+});
+
+// Plan Day 52: after the first test that times out, the service does not run the rest and marks them
+// `skipped: true`. A timeout is shown as "timed out, try again", never as a list of failed tests.
+const TIMED_OUT = {
+  verdict: "TIME_LIMIT_EXCEEDED",
+  score: { earned: 0, total: 100 },
+  tests: [
+    { test_id: "hidden-1", passed: false, skipped: false },
+    { test_id: "hidden-2", passed: false, skipped: true },
+    { test_id: "hidden-3", passed: false, skipped: true }
+  ],
+  defeat: { concept: { id: "loops", name: "loops", note: "Repeat an action." }, explanation: "Make sure your loop includes N itself." }
+};
+
+describe("timeouts", () => {
+  it("isTimeout is true only for TIME_LIMIT_EXCEEDED", () => {
+    expect(isTimeout(TIMED_OUT)).toBe(true);
+    expect(isTimeout(WRONG)).toBe(false);
+    expect(isTimeout(undefined)).toBe(false);
+  });
+  it("missedTests ignores tests that were not run", () => {
+    expect(missedTests(TIMED_OUT.tests)).toEqual(["1 hidden test"]);
+    expect(missedTests([{ test_id: "sample-2", passed: false, skipped: true }])).toEqual([]);
+  });
+  it("the defeat scene says it timed out and lists no failed tests", () => {
+    const p = defeatProps({ encounter: ENC, result: TIMED_OUT, attempts: 2 });
+    expect(p.failedTests).toEqual([]);
+    expect(p.explanation).toBe(TIMEOUT_LINE);
+    expect(p.explanation).toMatch(/submit again/i);
+    expect(p.concept).toBe("loops");
+    expect(p.attempts).toBe(2);
+  });
+  it("a wrong answer still shows the concept explanation and the missed tests", () => {
+    const p = defeatProps({ encounter: ENC, result: { ...WRONG, defeat: TIMED_OUT.defeat } });
+    expect(p.explanation).toBe("Make sure your loop includes N itself.");
+    expect(p.failedTests).toEqual(["Sample test 2", "2 hidden tests"]);
   });
 });
