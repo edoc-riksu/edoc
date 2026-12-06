@@ -1,0 +1,73 @@
+{
+  "id": "py-082",
+  "version": 1,
+  "language": "python",
+  "title": "Phone Book",
+  "difficulty": "easy",
+  "module": "dictionaries",
+  "order": 2,
+  "concepts": [
+    "dictionaries",
+    "loops",
+    "input-output"
+  ],
+  "problem": "The first line holds n. The next n lines each hold a name and a phone number, separated by a space. One more line then holds a name to look up. Print that name's number, or not found if the name is not in the book. If a name appears more than once, the last number wins. For example, the entries ana 555 and ben 777 with the name ben give 777.",
+  "starter_code": "n = int(input())\nlines = [input().split() for _ in range(n)]\nquery = input()\n\n# Build a dictionary from lines, then print the number for query, or not found.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "2\nana 555\nben 777\nben",
+        "expected_output": "777",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\nana 555\ncy",
+        "expected_output": "not found",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "3\nana 555\nben 777\nana 999\nana",
+        "expected_output": "999",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "1\nzed 042\nzed",
+        "expected_output": "042",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "2\nx 1\ny 2\nz",
+        "expected_output": "not found",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "3\nmo 10\nli 20\nmo 30\nli",
+        "expected_output": "20",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "4\na 1\nb 2\nc 3\nd 4\nd",
+        "expected_output": "4",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "A dictionary is a good fit: names are the keys and numbers are the values. Think about what happens when the same key is stored twice.",
+    "2": "Go through the lines and store each number under its name; storing under an existing key replaces the old value. When looking up, use the method that lets you choose what to return for a missing key.",
+    "3": "n = int(input())\nlines = [input().split() for _ in range(n)]\nquery = input()\n\nbook = {}\nfor name, number in lines:\n    book[name] = number\nprint(book.get(query, \"not found\"))"
+  },
+  "failure_explanation": "Store each number under its name, so a later line for the same name replaces the earlier number. Keep the numbers as text: a number that starts with a zero must print with that zero. For a name that is not in the book, print not found exactly like that."
+}

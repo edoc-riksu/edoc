@@ -1,0 +1,73 @@
+{
+  "id": "py-084",
+  "version": 1,
+  "language": "python",
+  "title": "Total of Values",
+  "difficulty": "easy",
+  "module": "dictionaries",
+  "order": 4,
+  "concepts": [
+    "dictionaries",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "The first line holds n. The next n lines each hold a key and an integer value, separated by a space. Store them in a dictionary, where a key that comes again replaces its old value. Print the sum of the values left in the dictionary. For example, the lines a 5, b 2 and a 1 give 3, because the first value of a was replaced.",
+  "starter_code": "n = int(input())\nlines = [input().split() for _ in range(n)]\n\n# Store the pairs in a dictionary, then print the sum of its values.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3\na 5\nb 2\na 1",
+        "expected_output": "3",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\nq 8",
+        "expected_output": "8",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1\nk 7",
+        "expected_output": "7",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "3\na 1\nb 2\nc 3",
+        "expected_output": "6",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "4\nx 1\nx 2\nx 3\nx 4",
+        "expected_output": "4",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "5\na 10\nb 20\na 5\nc 1\nb -2",
+        "expected_output": "4",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "3\np -5\nq -5\np 0",
+        "expected_output": "-5",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Only the final value of each key counts. Think about what the dictionary keeps when a key is stored twice.",
+    "2": "Store each line under its key, turning the value into an integer, so later lines replace earlier ones. A dictionary can hand you all of its values at once, and the built-in sum adds them.",
+    "3": "n = int(input())\nlines = [input().split() for _ in range(n)]\n\nentries = {}\nfor key, value in lines:\n    entries[key] = int(value)\nprint(sum(entries.values()))"
+  },
+  "failure_explanation": "When a key comes again its old value is replaced, so the old value must not be counted: add up the values left in the dictionary, not the values on every line. Turn the values into integers before adding, and remember that negative values count too."
+}

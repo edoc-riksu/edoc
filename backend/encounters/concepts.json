@@ -16,6 +16,11 @@
       "note": "Calculate with numbers using operators like + - * / and %."
     },
     {
+      "id": "dictionaries",
+      "name": "dictionaries",
+      "note": "Store values under keys and look them up, count with them, and group data."
+    },
+    {
       "id": "loops",
       "name": "loops",
       "note": "Repeat an action for a sequence of values."
