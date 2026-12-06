@@ -1,0 +1,73 @@
+{
+  "id": "py-076",
+  "version": 1,
+  "language": "python",
+  "title": "Pangram Check",
+  "difficulty": "medium",
+  "module": "sets",
+  "order": 6,
+  "concepts": [
+    "sets",
+    "strings",
+    "input-output"
+  ],
+  "problem": "Read one line of text. Print Yes if it contains every letter from a to z at least once, ignoring capital letters and anything that is not a letter. Otherwise print No. For example, The quick brown fox jumps over the lazy dog gives Yes.",
+  "starter_code": "text = input()\n\n# Print Yes if every letter a to z appears, otherwise No.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "The quick brown fox jumps over the lazy dog",
+        "expected_output": "Yes",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "Hello world",
+        "expected_output": "No",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "Pack my box with five dozen liquor jugs",
+        "expected_output": "Yes",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "abcdefghijklmnopqrstuvwxyz",
+        "expected_output": "Yes",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "abcdefghijklmnopqrstuvwxy 1 2 3 4 5 6 7 8 9",
+        "expected_output": "No",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "Sphinx of black quartz, judge my vow",
+        "expected_output": "Yes",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "Hello hello hello hello hello hello hello world",
+        "expected_output": "No",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "You only care about which different letters appear, not how often. Think about a collection of the letters seen so far.",
+    "2": "Build a set of the letters in the text after changing it to one case, and skip anything that is not a letter. There are 26 letters in the alphabet, so compare the size of the set with that.",
+    "3": "text = input()\n\nletters = {ch for ch in text.lower() if \"a\" <= ch <= \"z\"}\nprint(\"Yes\" if len(letters) == 26 else \"No\")"
+  },
+  "failure_explanation": "Capital and small letters count as the same letter, and spaces, digits and punctuation are not letters, so they must not be counted. The answer is Yes only when all 26 different letters appear. Print Yes or No exactly like that, with a capital first letter."
+}

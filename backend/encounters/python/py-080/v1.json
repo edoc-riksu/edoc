@@ -1,0 +1,73 @@
+{
+  "id": "py-080",
+  "version": 1,
+  "language": "python",
+  "title": "Unique Pairs",
+  "difficulty": "hard",
+  "module": "sets",
+  "order": 10,
+  "concepts": [
+    "sets",
+    "lists",
+    "loops"
+  ],
+  "problem": "The first line holds n. Each of the next n lines holds two integers. Two pairs are the same if they hold the same two numbers in either order, so 3 5 and 5 3 are the same pair. Print how many different pairs there are. For example, the pairs 1 2, 2 1 and 3 3 give 2.",
+  "starter_code": "n = int(input())\npairs = []\nfor _ in range(n):\n    a, b = map(int, input().split())\n    pairs.append((a, b))\n\n# Print how many different pairs there are, ignoring the order inside a pair.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "3\n1 2\n2 1\n3 3",
+        "expected_output": "2",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\n4 9",
+        "expected_output": "1",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "1\n5 5",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "3\n1 2\n2 1\n1 2",
+        "expected_output": "1",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "4\n1 4\n2 3\n4 1\n3 2",
+        "expected_output": "2",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "5\n0 0\n0 1\n1 0\n-1 1\n1 -1",
+        "expected_output": "3",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "3\n7 8\n8 9\n9 7",
+        "expected_output": "3",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Two pairs are the same when they hold the same numbers, whichever way round. Decide on one standard way to write each pair, so that equal pairs look identical.",
+    "2": "Turn each pair into a form where the order of its two numbers no longer matters, such as a sorted tuple, and put those into a set. The size of the set is the answer.",
+    "3": "n = int(input())\npairs = []\nfor _ in range(n):\n    a, b = map(int, input().split())\n    pairs.append((a, b))\n\nprint(len({tuple(sorted(p)) for p in pairs}))"
+  },
+  "failure_explanation": "A pair and its reverse are the same pair, so they count once, while a pair of two equal numbers is still a valid pair that counts. Count different pairs, not different numbers and not the number of lines read. Print only the count."
+}

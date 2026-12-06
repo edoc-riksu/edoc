@@ -26,6 +26,11 @@
       "note": "Choose an action based on a condition."
     },
     {
+      "id": "sets",
+      "name": "sets",
+      "note": "Keep only different values, and combine, compare or subtract whole collections at once."
+    },
+    {
       "id": "strings",
       "name": "strings",
       "note": "Work with text: letters, words, slicing and joining."
