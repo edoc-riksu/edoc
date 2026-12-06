@@ -4,6 +4,7 @@
  * concepts.test.js fails if this drifts from the backend file, so add concepts there first.
  */
 export const CONCEPTS = {
+  tuples: { id: "tuples", name: "tuples", note: "Group a few values together in a fixed order, unpack them, and compare or sort them as one item." },
   "input-output": { id: "input-output", name: "input/output", note: "Read input, process values, and print the result." },
   arithmetic: { id: "arithmetic", name: "arithmetic", note: "Calculate with numbers using operators like + - * / and %." },
   loops: { id: "loops", name: "loops", note: "Repeat an action for a sequence of values." },
