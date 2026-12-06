@@ -128,6 +128,7 @@ function ModuleListGate({ planetId, planetName }) {
       slug: m.slug,
       order: m.order,
       title: m.title,
+      locked: Boolean(m.locked),
       concepts: p ? conceptNamesFor(p.encounters) : [],
       cleared,
       total
@@ -219,6 +220,9 @@ function ModuleListGate({ planetId, planetName }) {
                     const done = mod.total > 0 && mod.cleared >= mod.total;
                     const isCur = mod.slug === current?.slug;
                     const enc = progress?.[mod.slug]?.encounters || [];
+                    // `locked` is display-only progression (see getModuleLockState) -
+                    // it still links straight to the module, since practice is never locked.
+                    const locked = mod.locked && !done;
 
                     return (
                       <li key={mk.slug} className="mm-pin-slot" style={style}>
@@ -226,38 +230,44 @@ function ModuleListGate({ planetId, planetName }) {
                           href={`/planet/${planetId}/modules/${mod.slug}`}
                           className="mm-pin"
                           data-tail={mk.tail}
-                          data-state={done ? "complete" : isCur ? "progress" : "new"}
-                          aria-label={`${mod.title}, ${pct}% complete${isCur ? ", continue here" : ""}. ${mk.place}.`}
+                          data-state={locked ? "locked" : done ? "complete" : isCur ? "progress" : "new"}
+                          aria-label={`${mod.title}${locked ? ", locked. Finish the previous module first, or open it anyway" : `, ${pct}% complete${isCur ? ", continue here" : ""}`}. ${mk.place}.`}
                         >
-                          {isCur && <span className="mm-pin-continue">Continue</span>}
-                          <span className="mm-pin-ring">
-                            <svg viewBox="0 0 44 44" aria-hidden="true">
-                              <circle cx="22" cy="22" r="18" className="mm-ring-track" />
-                              <circle
-                                cx="22"
-                                cy="22"
-                                r="18"
-                                className="mm-ring-fill"
-                                pathLength={100}
-                                style={{ strokeDasharray: `${done ? 100 : pct} 100` }}
-                              />
-                            </svg>
-                            {done && (
-                              <svg viewBox="0 0 24 24" className="mm-pin-check" aria-hidden="true">
-                                <path
-                                  d="M6 12.5 10 16.5 18 8"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.6"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
+                          {isCur && !locked && <span className="mm-pin-continue">Continue</span>}
+                          {locked ? (
+                            <span className="mm-pin-ring mm-pin-ring--locked" aria-hidden="true">
+                              <Lock size={14} />
+                            </span>
+                          ) : (
+                            <span className="mm-pin-ring">
+                              <svg viewBox="0 0 44 44" aria-hidden="true">
+                                <circle cx="22" cy="22" r="18" className="mm-ring-track" />
+                                <circle
+                                  cx="22"
+                                  cy="22"
+                                  r="18"
+                                  className="mm-ring-fill"
+                                  pathLength={100}
+                                  style={{ strokeDasharray: `${done ? 100 : pct} 100` }}
                                 />
                               </svg>
-                            )}
-                          </span>
+                              {done && (
+                                <svg viewBox="0 0 24 24" className="mm-pin-check" aria-hidden="true">
+                                  <path
+                                    d="M6 12.5 10 16.5 18 8"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              )}
+                            </span>
+                          )}
                           <span className="mm-pin-text">
                             <span className="mm-pin-title">{mod.title}</span>
-                            <span className="mm-pin-meta">{pct}%</span>
+                            <span className="mm-pin-meta">{locked ? "Locked" : `${pct}%`}</span>
                           </span>
                         </Link>
                         {enc.length > 0 && (
@@ -304,40 +314,53 @@ function ModuleListGate({ planetId, planetName }) {
                     const pct = mod.total ? Math.round((mod.cleared / mod.total) * 100) : 0;
                     const done = mod.total > 0 && mod.cleared >= mod.total;
                     const isCur = mod.slug === current?.slug;
+                    // `locked` is display-only progression (see getModuleLockState) -
+                    // it still links straight to the module, since practice is never locked.
+                    const locked = mod.locked && !done;
                     return (
                       <li key={mk.slug}>
-                        <Link href={`/planet/${planetId}/modules/${mod.slug}`} className="mm-list-row">
-                          <span className="mm-pin-ring" aria-hidden="true">
-                            <svg viewBox="0 0 44 44">
-                              <circle cx="22" cy="22" r="18" className="mm-ring-track" />
-                              <circle
-                                cx="22"
-                                cy="22"
-                                r="18"
-                                className="mm-ring-fill"
-                                pathLength={100}
-                                style={{ strokeDasharray: `${done ? 100 : pct} 100` }}
-                              />
-                            </svg>
-                            {done && (
-                              <svg viewBox="0 0 24 24" className="mm-pin-check" aria-hidden="true">
-                                <path
-                                  d="M6 12.5 10 16.5 18 8"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.6"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
+                        <Link
+                          href={`/planet/${planetId}/modules/${mod.slug}`}
+                          className="mm-list-row"
+                          aria-label={locked ? `${mod.title}, locked. Finish the previous module first, or open it anyway.` : undefined}
+                        >
+                          {locked ? (
+                            <span className="mm-pin-ring mm-pin-ring--locked" aria-hidden="true">
+                              <Lock size={16} />
+                            </span>
+                          ) : (
+                            <span className="mm-pin-ring" aria-hidden="true">
+                              <svg viewBox="0 0 44 44">
+                                <circle cx="22" cy="22" r="18" className="mm-ring-track" />
+                                <circle
+                                  cx="22"
+                                  cy="22"
+                                  r="18"
+                                  className="mm-ring-fill"
+                                  pathLength={100}
+                                  style={{ strokeDasharray: `${done ? 100 : pct} 100` }}
                                 />
                               </svg>
-                            )}
-                          </span>
+                              {done && (
+                                <svg viewBox="0 0 24 24" className="mm-pin-check" aria-hidden="true">
+                                  <path
+                                    d="M6 12.5 10 16.5 18 8"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.6"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              )}
+                            </span>
+                          )}
                           <span className="mm-list-main">
                             <span className="mm-list-title">
                               {mod.title}
-                              {isCur && <span className="mm-pin-continue mm-pin-continue--inline">Continue</span>}
+                              {isCur && !locked && <span className="mm-pin-continue mm-pin-continue--inline">Continue</span>}
                             </span>
-                            <span className="mm-list-sub">{mod.concepts.slice(0, 4).join(" · ") || mk.place}</span>
+                            <span className="mm-list-sub">{locked ? "Locked" : mod.concepts.slice(0, 4).join(" · ") || mk.place}</span>
                           </span>
                           <span className="mm-list-pct">
                             {mod.cleared}/{mod.total}

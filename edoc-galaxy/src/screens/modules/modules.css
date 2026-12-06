@@ -98,8 +98,10 @@
   color: var(--teal);
 }
 .ml-percent {
-  font-family: var(--display);
+  /* Not var(--display): Orbitron's "0" is a slashed glyph that reads as a
+     blank box at this size, which misreads "0%" as broken rather than zero. */
   color: var(--ink);
+  font-weight: 600;
 }
 .ml-concepts {
   list-style: none;
@@ -161,7 +163,9 @@
   font-weight: 600;
 }
 .ml-nextup-num {
-  font-family: var(--display);
+  /* Not var(--display): Orbitron's "0" is a slashed glyph that reads as a
+     blank box at this size, which misreads encounter numbers like "01". */
+  font-variant-numeric: tabular-nums;
   color: var(--teal);
 }
 .ml-hero-resume {
@@ -628,6 +632,12 @@
 }
 .mm-pin[data-state="progress"]::after {
   border-color: rgba(94, 234, 212, 0.7);
+}
+.mm-pin[data-state="locked"] {
+  opacity: 0.85;
+}
+.mm-pin[data-state="locked"] .mm-pin-title {
+  color: var(--ink-dim);
 }
 
 .mm-pin-ring {
