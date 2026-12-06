@@ -1,0 +1,73 @@
+{
+  "id": "py-097",
+  "version": 1,
+  "language": "python",
+  "title": "Cash Machine",
+  "difficulty": "medium",
+  "module": "errors",
+  "order": 7,
+  "concepts": [
+    "errors",
+    "loops",
+    "arithmetic"
+  ],
+  "problem": "The first line holds a balance and the second line holds withdrawals separated by spaces. Go through the withdrawals in order. If a withdrawal is more than the current balance, print denied and keep the balance. Otherwise take the money out and print the new balance. Taking out exactly the whole balance is allowed. For example, a balance of 100 and the withdrawals 30 50 40 give 70, 20 and denied, one per line.",
+  "starter_code": "balance = int(input())\namounts = list(map(int, input().split()))\n\n# Print the new balance after each withdrawal, or denied.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "100\n30 50 40",
+        "expected_output": "70\n20\ndenied",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "5\n6",
+        "expected_output": "denied",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "90\n40 40 40",
+        "expected_output": "50\n10\ndenied",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "50\n50",
+        "expected_output": "0",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "10\n11 5",
+        "expected_output": "denied\n5",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "0\n1",
+        "expected_output": "denied",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "20\n5 5 5 5 5",
+        "expected_output": "15\n10\n5\n0\ndenied",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Refusing a withdrawal can be done by raising an error and catching it where the withdrawal is made. Think about what must stay unchanged when it is refused.",
+    "2": "Write a function that raises ValueError when the amount is more than the balance. Call it inside try, show the new balance when it works, and give the refusal in the except part.",
+    "3": "balance = int(input())\namounts = list(map(int, input().split()))\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise ValueError(\"insufficient funds\")\n    return balance - amount\n\nfor amount in amounts:\n    try:\n        balance = withdraw(balance, amount)\n        print(balance)\n    except ValueError:\n        print(\"denied\")"
+  },
+  "failure_explanation": "A withdrawal that is more than the balance is denied and the balance stays as it was, so the next withdrawal starts from the unchanged balance. Taking out exactly the whole balance is allowed. Go on with the next withdrawal after a denied one, and print the balance that is left after each good one."
+}

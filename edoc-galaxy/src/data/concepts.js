@@ -9,6 +9,7 @@ export const CONCEPTS = {
   arithmetic: { id: "arithmetic", name: "arithmetic", note: "Calculate with numbers using operators like + - * / and %." },
   dictionaries: { id: "dictionaries", name: "dictionaries", note: "Store values under keys and look them up, count with them, and group data." },
   loops: { id: "loops", name: "loops", note: "Repeat an action for a sequence of values." },
+  errors: { id: "errors", name: "errors", note: "Catch problems with try and except so a program keeps running." },
   conditionals: { id: "conditionals", name: "conditionals", note: "Choose an action based on a condition." },
   sets: { id: "sets", name: "sets", note: "Keep only different values, and combine, compare or subtract whole collections at once." },
   strings: { id: "strings", name: "strings", note: "Work with text: letters, words, slicing and joining." },

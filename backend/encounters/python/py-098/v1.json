@@ -1,0 +1,73 @@
+{
+  "id": "py-098",
+  "version": 1,
+  "language": "python",
+  "title": "Parse the Pairs",
+  "difficulty": "medium",
+  "module": "errors",
+  "order": 8,
+  "concepts": [
+    "errors",
+    "strings",
+    "loops"
+  ],
+  "problem": "The first line holds n. The next n lines each hold a pair written as key=value, with no spaces. For each line, if it has exactly one equals sign, print the key, then -> with a space on each side, then the value. If it has no equals sign or more than one, print bad line. For example, name=Ana gives name -> Ana, and oops gives bad line.",
+  "starter_code": "n = int(input())\nlines = [input() for _ in range(n)]\n\n# Print key -> value for each good line, or bad line.\n# Write your code here\n",
+  "tests": {
+    "sample": [
+      {
+        "id": "sample-1",
+        "input": "2\nname=Ana\noops",
+        "expected_output": "name -> Ana\nbad line",
+        "points": 0
+      },
+      {
+        "id": "sample-2",
+        "input": "1\nk=v",
+        "expected_output": "k -> v",
+        "points": 0
+      }
+    ],
+    "hidden": [
+      {
+        "id": "hidden-1",
+        "input": "3\na=1\nb\nc=2=3",
+        "expected_output": "a -> 1\nbad line\nbad line",
+        "points": 20
+      },
+      {
+        "id": "hidden-2",
+        "input": "2\nplain\nk=v",
+        "expected_output": "bad line\nk -> v",
+        "points": 20
+      },
+      {
+        "id": "hidden-3",
+        "input": "2\n==\nq=1",
+        "expected_output": "bad line\nq -> 1",
+        "points": 20
+      },
+      {
+        "id": "hidden-4",
+        "input": "3\nid=7\nname=Ana\nage",
+        "expected_output": "id -> 7\nname -> Ana\nbad line",
+        "points": 20
+      },
+      {
+        "id": "hidden-5",
+        "input": "1\nlast=1=2=3",
+        "expected_output": "bad line",
+        "points": 20
+      }
+    ]
+  },
+  "limits": {
+    "timeout_ms": 2000
+  },
+  "hints": {
+    "1": "Splitting a line at the equals sign gives a list of parts, and unpacking it into two names only works with exactly two parts. Think about what Python does otherwise.",
+    "2": "Unpack the result of split into a key and a value inside try; any other number of parts raises ValueError, which you can catch to give the fallback.",
+    "3": "n = int(input())\nlines = [input() for _ in range(n)]\n\nfor line in lines:\n    try:\n        key, value = line.split(\"=\")\n        print(key, \"->\", value)\n    except ValueError:\n        print(\"bad line\")"
+  },
+  "failure_explanation": "A line is good only when the equals sign splits it into exactly two parts. Lines with no equals sign, or with more than one, print bad line. Good lines print the key, an arrow made of a dash and a greater-than sign, and the value, with one space around the arrow."
+}

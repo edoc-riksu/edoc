@@ -26,6 +26,11 @@
       "note": "Repeat an action for a sequence of values."
     },
     {
+      "id": "errors",
+      "name": "errors",
+      "note": "Catch problems with try and except so a program keeps running."
+    },
+    {
       "id": "conditionals",
       "name": "conditionals",
       "note": "Choose an action based on a condition."
