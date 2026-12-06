@@ -8,6 +8,7 @@ export const CONCEPTS = {
   arithmetic: { id: "arithmetic", name: "arithmetic", note: "Calculate with numbers using operators like + - * / and %." },
   loops: { id: "loops", name: "loops", note: "Repeat an action for a sequence of values." },
   conditionals: { id: "conditionals", name: "conditionals", note: "Choose an action based on a condition." },
+  sets: { id: "sets", name: "sets", note: "Keep only different values, and combine, compare or subtract whole collections at once." },
   strings: { id: "strings", name: "strings", note: "Work with text: letters, words, slicing and joining." },
   lists: { id: "lists", name: "lists", note: "Store several values in order and work through them by position." }
 };
