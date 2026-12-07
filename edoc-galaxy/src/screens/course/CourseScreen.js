@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Play } from "lucide-react";
 import FlightScene from "../../art/FlightScene";
 import FlightScene3D, { webglAvailable } from "../../art/FlightScene3D";
 import Button from "../../ui/Button";
@@ -15,12 +15,15 @@ const DURATION = 7.5; // seconds for the whole journey
 /**
  * "Setting course for Python…": a rocket flies toward the planet in 3D (the flat canvas flight if WebGL is missing) while three short captions go by.
  * Esc, Enter or Skip goes straight to the approach screen. Click the scene or press Space for the next caption.
- * With reduced motion on it shows one still picture and waits for you to continue.
+ * With reduced motion on (the system setting, or Settings on the galaxy map) it shows one still picture and waits:
+ * "Play the flight" runs it anyway because the person chose to, "Continue" goes straight on.
  */
 export default function CourseScreen({ planetId, captions, next }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [reduced, setReduced] = useState(false);
+  const [calmPref, setCalmPref] = useState(null); // null until the settings are read; true when motion is reduced
+  const [opted, setOpted] = useState(false); // chose to play the flight despite reduced motion
+  const reduced = calmPref === true && !opted;
   const [gl, setGl] = useState(null); // null until we know whether this browser can do WebGL
   const left = useRef(false);
 
@@ -42,15 +45,19 @@ export default function CourseScreen({ planetId, captions, next }) {
       setSoundEnabled(s.sound);
       motion = s.motion;
     } catch {}
-    const calm = motion === "reduced" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    setReduced(calm);
+    setCalmPref(motion === "reduced" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
     sfx.launch();
-    if (calm) return undefined;
+  }, []);
+
+  // the captions and the hand-off run on a timer, once motion is allowed
+  useEffect(() => {
+    if (calmPref === null || reduced) return undefined;
+    setStep(0);
     const per = (DURATION * 1000) / captions.length;
     const timers = captions.map((_, i) => (i === 0 ? null : setTimeout(() => { sfx.tick(); setStep(i); }, per * i))).filter(Boolean);
     timers.push(setTimeout(go, DURATION * 1000));
     return () => timers.forEach(clearTimeout);
-  }, [captions, go]);
+  }, [calmPref, reduced, captions, go]);
 
   const advance = useCallback(() => {
     if (step >= captions.length - 1) go();
@@ -86,6 +93,12 @@ export default function CourseScreen({ planetId, captions, next }) {
           <li key={c} className={i === step ? "is-on" : i < step ? "is-done" : ""} />
         ))}
       </ol>
+      {reduced && (
+        <Button variant="primary" className="cs-play" onClick={() => setOpted(true)}>
+          <Play size={16} aria-hidden="true" />
+          Play the flight
+        </Button>
+      )}
       <Button variant="secondary" className="cs-skip" onClick={go} aria-label={reduced ? "Continue" : "Skip, to the approach"}>
         {reduced ? "Continue" : "Skip"}
         {!reduced && <kbd>Esc</kbd>}

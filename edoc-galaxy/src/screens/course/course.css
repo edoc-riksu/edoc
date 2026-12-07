@@ -111,6 +111,18 @@
   color: var(--ink-soft);
   background: rgba(14, 22, 48, 0.8);
 }
+.cs-play.ui-btn {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(128px, 22vh, 190px);
+  transform: translateX(-50%);
+  gap: 8px;
+  padding: 11px 18px;
+  font-size: 17px;
+}
+.cs-play.ui-btn:hover {
+  transform: translateX(-50%) translateY(-1px);
+}
 .cs-skip kbd {
   margin-left: 2px;
   padding: 1px 7px;
