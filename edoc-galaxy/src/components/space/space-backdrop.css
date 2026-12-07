@@ -1,0 +1,244 @@
+/* SpaceBackdrop — animated deep-space layer behind full-screen screens.
+   Colours come from the shared tokens in globals.css (--night, --ink, --ink-soft, --teal).
+   --violet and --amber are read if the team has them; the fallbacks are only used if not. */
+
+.gx-space {
+  --gx-space-star: var(--ink);
+  --gx-space-star-cool: color-mix(in srgb, var(--ink) 80%, var(--teal));
+  --gx-space-star-dim: var(--ink-soft);
+  --gx-space-violet: var(--violet, #7a5cff);
+  --gx-space-warm: var(--amber, #ffb547);
+  --gx-space-haze: color-mix(in srgb, var(--gx-space-violet) 22%, transparent);
+  --gx-space-deep: color-mix(in srgb, var(--night) 80%, var(--gx-space-violet));
+
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 640px at 30% 70%, var(--gx-space-haze), transparent 60%),
+    radial-gradient(700px 500px at 78% 18%, color-mix(in srgb, var(--gx-space-violet) 14%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--gx-space-deep) 0%, var(--night) 100%);
+}
+
+/* Whatever renders right after this backdrop (the auth panel) must stay above it,
+   since .gx-space is position:fixed and would otherwise paint over static content. */
+.gx-space + * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- star layers ---------- */
+.gx-space-stars { position: absolute; inset: -10% -10% -10% 0; background-repeat: repeat; }
+@keyframes gx-space-drift { to { transform: translateX(-460px); } }
+@keyframes gx-space-twinkle { from { opacity: .25; } to { opacity: 1; } }
+
+.gx-space-stars--far {
+  opacity: .6; background-size: 460px 300px; animation: gx-space-drift 160s linear infinite;
+  background-image:
+    radial-gradient(1.8px 1.8px at 20px 30px, var(--gx-space-star), transparent),
+    radial-gradient(1.8px 1.8px at 140px 90px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.8px 1.8px at 300px 160px, var(--gx-space-star), transparent),
+    radial-gradient(1.8px 1.8px at 390px 40px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.8px 1.8px at 230px 250px, var(--gx-space-star-dim), transparent),
+    radial-gradient(1.8px 1.8px at 90px 210px, var(--gx-space-star), transparent);
+}
+.gx-space-stars--near {
+  opacity: .85; background-size: 520px 340px; animation: gx-space-drift 70s linear infinite;
+  background-image:
+    radial-gradient(2.6px 2.6px at 60px 70px, var(--gx-space-star), transparent),
+    radial-gradient(2.6px 2.6px at 280px 30px, var(--gx-space-star-cool), transparent),
+    radial-gradient(3.2px 3.2px at 400px 230px, var(--gx-space-star), transparent),
+    radial-gradient(2.6px 2.6px at 170px 290px, var(--gx-space-star-cool), transparent);
+}
+.gx-space-stars--mid {
+  opacity: .75; background-size: 300px 220px; animation: gx-space-drift 110s linear infinite;
+  background-image:
+    radial-gradient(1.7px 1.7px at 30px 40px, var(--gx-space-star), transparent),
+    radial-gradient(1.7px 1.7px at 110px 160px, var(--gx-space-star-cool), transparent),
+    radial-gradient(2px 2px at 200px 70px, var(--gx-space-star), transparent),
+    radial-gradient(1.7px 1.7px at 260px 190px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.7px 1.7px at 160px 20px, var(--gx-space-star), transparent),
+    radial-gradient(1.7px 1.7px at 70px 110px, var(--gx-space-star-dim), transparent),
+    radial-gradient(1.7px 1.7px at 240px 130px, var(--gx-space-star), transparent);
+}
+.gx-space-stars--dense {
+  opacity: .9; background-size: 130px 104px; animation: gx-space-drift 240s linear infinite;
+  background-image:
+    radial-gradient(1.6px 1.6px at 10px 12px, var(--gx-space-star), transparent),
+    radial-gradient(1.6px 1.6px at 46px 60px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.9px 1.9px at 84px 28px, var(--gx-space-star), transparent),
+    radial-gradient(1.6px 1.6px at 112px 84px, var(--gx-space-star), transparent),
+    radial-gradient(1.6px 1.6px at 30px 94px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.8px 1.8px at 70px 6px, var(--gx-space-star-dim), transparent),
+    radial-gradient(1.6px 1.6px at 98px 50px, var(--gx-space-star), transparent);
+}
+.gx-space-stars--bright {
+  background-size: 380px 300px;
+  animation: gx-space-drift 90s linear infinite, gx-space-twinkle 3s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(2.7px 2.7px at 40px 50px, var(--gx-space-star), transparent),
+    radial-gradient(2.4px 2.4px at 210px 140px, var(--gx-space-star-cool), transparent),
+    radial-gradient(3px 3px at 330px 260px, var(--gx-space-star), transparent),
+    radial-gradient(2.4px 2.4px at 120px 230px, var(--gx-space-star-dim), transparent),
+    radial-gradient(2.7px 2.7px at 290px 40px, var(--gx-space-star), transparent);
+}
+.gx-space-stars--dust {
+  opacity: .55; background-size: 170px 130px; animation: gx-space-drift 200s linear infinite;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12px 20px, var(--gx-space-star), transparent),
+    radial-gradient(1.4px 1.4px at 90px 70px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.4px 1.4px at 140px 30px, var(--gx-space-star), transparent),
+    radial-gradient(1.4px 1.4px at 50px 110px, var(--gx-space-star), transparent),
+    radial-gradient(1.4px 1.4px at 120px 100px, var(--gx-space-star-cool), transparent);
+}
+.gx-space-twinkle {
+  position: absolute; inset: 0; background-size: 620px 420px;
+  animation: gx-space-twinkle 4s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(3px 3px at 80px 60px, var(--gx-space-star), transparent),
+    radial-gradient(3.6px 3.6px at 420px 120px, var(--gx-space-star-cool), transparent),
+    radial-gradient(3px 3px at 260px 330px, var(--gx-space-star), transparent),
+    radial-gradient(3.9px 3.9px at 560px 260px, var(--gx-space-star-dim), transparent),
+    radial-gradient(3px 3px at 150px 210px, var(--gx-space-star-cool), transparent);
+}
+.gx-space-twinkle::after {
+  content: ""; position: absolute; inset: 0; background: inherit; background-position: 310px 210px;
+  animation: gx-space-twinkle 5s ease-in-out infinite alternate-reverse;
+}
+
+.gx-space-milkyway {
+  position: absolute; left: -20%; top: 18%; width: 140%; height: 46%;
+  transform: rotate(-16deg); filter: blur(28px); opacity: .7;
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 50%, color-mix(in srgb, var(--ink) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 30% 25% at 35% 55%, color-mix(in srgb, var(--gx-space-warm) 9%, transparent), transparent 70%),
+    radial-gradient(ellipse 25% 30% at 70% 45%, color-mix(in srgb, var(--teal) 10%, transparent), transparent 70%);
+}
+
+/* ---------- spiral galaxy (no glow) ---------- */
+.gx-space-galaxy {
+  position: absolute; left: 82%; top: 34%; width: 400px; height: 400px;
+  transform: translate(-50%, -50%) rotate(-28deg) scaleY(.34);
+}
+.gx-space-galaxy-arms {
+  position: absolute; inset: 0; border-radius: 50%; filter: blur(2px); opacity: .75;
+  background:
+    repeating-radial-gradient(circle, transparent 0 9px, color-mix(in srgb, var(--night) 30%, transparent) 11px 14px, transparent 15px 22px),
+    radial-gradient(circle,
+      color-mix(in srgb, var(--ink) 70%, transparent) 0%,
+      color-mix(in srgb, var(--ink-soft) 45%, var(--gx-space-violet) 10%) 18%,
+      color-mix(in srgb, var(--gx-space-violet) 25%, transparent) 38%,
+      color-mix(in srgb, var(--gx-space-violet) 10%, transparent) 56%,
+      transparent 66%);
+}
+.gx-space-galaxy-arms::after {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%; background-size: 46px 46px; opacity: .9;
+  animation: gx-space-whirl 160s linear infinite;
+  background-image:
+    radial-gradient(1px 1px at 8px 12px, var(--gx-space-star), transparent),
+    radial-gradient(1px 1px at 30px 34px, var(--gx-space-star-cool), transparent),
+    radial-gradient(1.2px 1.2px at 40px 14px, var(--gx-space-star), transparent);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+}
+@keyframes gx-space-whirl { to { transform: rotate(360deg); } }
+.gx-space-galaxy-core {
+  position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, var(--ink) 0%, color-mix(in srgb, var(--ink) 75%, var(--gx-space-warm)) 45%, transparent 72%);
+}
+
+/* ---------- { } </> constellations ---------- */
+.gx-space-constellation { position: absolute; left: 3%; top: 58%; width: min(440px, 28vw); height: auto; overflow: visible; }
+.gx-space-cline {
+  fill: none; stroke: color-mix(in srgb, var(--teal) 50%, transparent); stroke-width: 1.2; stroke-dasharray: 4 6;
+  animation: gx-space-dash 30s linear infinite;
+}
+@keyframes gx-space-dash { to { stroke-dashoffset: -300; } }
+.gx-space-cstar { fill: var(--gx-space-star-cool); animation: gx-space-pulse 4s ease-in-out infinite; }
+@keyframes gx-space-pulse { 50% { opacity: .35; } }
+
+/* ---------- meteors ---------- */
+.gx-space-meteor {
+  position: absolute; height: 4.5px; border-radius: 4px; opacity: 0; transform: rotate(-24deg); transform-origin: left center;
+  background: linear-gradient(90deg, var(--gx-space-star) 0%, color-mix(in srgb, var(--gx-space-star-cool) 70%, transparent) 12%, transparent 100%);
+  animation: gx-space-meteor 14s linear infinite;
+}
+.gx-space-meteor::before {
+  content: ""; position: absolute; left: -6px; top: 50%; width: 13px; height: 13px; border-radius: 50%; transform: translateY(-50%);
+  background: var(--gx-space-star); box-shadow: 0 0 16px 7px color-mix(in srgb, var(--gx-space-star-cool) 85%, transparent);
+}
+@keyframes gx-space-meteor {
+  0% { opacity: 0; translate: 0 0; }
+  2% { opacity: 1; }
+  11% { opacity: .9; }
+  15%, 100% { opacity: 0; translate: -720px 320px; }
+}
+
+/* ---------- comets ---------- */
+.gx-space-comet { --gx-comet: var(--teal); position: absolute; width: 0; height: 0; }
+.gx-space-comet[data-tone="warm"] { --gx-comet: var(--gx-space-warm); }
+.gx-space-comet i {
+  position: absolute; right: 0; top: -2.5px; height: 5px; border-radius: 4px; filter: blur(.6px);
+  animation: gx-space-comet 50s linear infinite backwards;
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--gx-comet) 18%, transparent) 55%, color-mix(in srgb, var(--gx-comet) 70%, transparent) 92%, var(--ink) 100%);
+}
+.gx-space-comet i::before {
+  content: ""; position: absolute; left: 30%; right: 4px; top: -9px; bottom: -9px; border-radius: 50%; filter: blur(7px);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gx-comet) 32%, transparent));
+}
+.gx-space-comet i::after {
+  content: ""; position: absolute; right: -6px; top: 50%; width: 18px; height: 18px; border-radius: 50%; transform: translateY(-50%);
+  background: radial-gradient(circle, var(--ink) 0 25%, color-mix(in srgb, var(--gx-comet) 90%, transparent) 45%, transparent 72%);
+  box-shadow: 0 0 22px 8px color-mix(in srgb, var(--gx-comet) 45%, transparent);
+}
+@keyframes gx-space-comet {
+  0% { transform: translateX(0); opacity: 0; }
+  4%, 90% { opacity: 1; }
+  100% { transform: translateX(135vw); opacity: 0; }
+}
+
+/* ---------- asteroids ---------- */
+.gx-space-asteroid { position: absolute; animation: gx-space-tumble 30s linear infinite; }
+.gx-space-rock { fill: color-mix(in srgb, var(--ink-soft) 45%, var(--night)); }
+.gx-space-rock-shade { fill: color-mix(in srgb, var(--night) 35%, transparent); clip-path: polygon(55% 0, 100% 0, 100% 100%, 0 100%, 0 70%); }
+.gx-space-crater { fill: color-mix(in srgb, var(--ink-soft) 25%, var(--night)); }
+@keyframes gx-space-tumble {
+  from { transform: rotate(0deg) translate(0, 0); }
+  50% { transform: rotate(180deg) translate(6px, -4px); }
+  to { transform: rotate(360deg) translate(0, 0); }
+}
+
+/* ---------- ship ---------- */
+.gx-space-ship { position: absolute; left: 18%; top: 36%; transform: rotate(56deg); animation: gx-space-cruise 9s ease-in-out infinite; }
+@keyframes gx-space-cruise { 50% { transform: translate(10px, -6px) rotate(56deg); } }
+.gx-space-ship-hull { fill: var(--ink); }
+.gx-space-ship-window { fill: var(--teal); }
+.gx-space-ship-fins { fill: var(--ink-soft); }
+.gx-space-ship-flame { fill: var(--gx-space-warm); transform-origin: 16px 24px; animation: gx-space-flame .25s ease-in-out infinite alternate; }
+@keyframes gx-space-flame { to { transform: scaleY(1.35); opacity: .7; } }
+
+.gx-space-vignette {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--night) 55%, transparent) 0%, transparent 38%, transparent 55%, color-mix(in srgb, var(--night) 75%, transparent) 100%),
+    radial-gradient(ellipse at 40% 50%, transparent 55%, color-mix(in srgb, var(--night) 60%, transparent) 100%);
+}
+
+/* ---------- small screens + reduced motion ---------- */
+@media (max-width: 1100px) {
+  .gx-space-constellation { width: 24vw; }
+}
+@media (max-width: 860px) {
+  .gx-space {
+    position: absolute; height: 360px; bottom: auto;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+    mask-image: linear-gradient(180deg, #000 70%, transparent);
+  }
+  .gx-space-galaxy, .gx-space-ship, .gx-space-asteroid, .gx-space-meteor, .gx-space-comet { display: none; }
+  .gx-space-constellation { left: auto; right: -6%; top: 46%; width: 260px; opacity: .55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gx-space *, .gx-space *::before, .gx-space *::after { animation: none !important; }
+  .gx-space-meteor, .gx-space-comet { display: none; }
+}

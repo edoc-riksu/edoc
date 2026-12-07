@@ -2,25 +2,38 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import TextField from "../../components/auth/TextField";
+import SpaceBackdrop from "../../components/space/SpaceBackdrop";
+
+const RESEND_COOLDOWN_SECONDS = 30;
 
 // Static UI only — there's no email-sending infrastructure in this app
 // (or anywhere in the project) yet.
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const confirmationRef = useRef(null);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (email) setSubmitted(true);
+    if (!email) return;
+    setSubmitted(true);
+    setResendCooldown(RESEND_COOLDOWN_SECONDS);
   };
 
   useEffect(() => {
     if (submitted) confirmationRef.current?.focus();
   }, [submitted]);
 
+  useEffect(() => {
+    if (!resendCooldown) return undefined;
+    const interval = setInterval(() => setResendCooldown((s) => (s <= 1 ? 0 : s - 1)), 1000);
+    return () => clearInterval(interval);
+  }, [resendCooldown]);
+
   return (
     <div className="gx-auth">
+      <SpaceBackdrop />
       <div className="gx-auth-panel">
         <p className="gx-auth-brand">edoc</p>
         <h1 className="gx-auth-title">Reset your password</h1>
@@ -36,6 +49,9 @@ export default function ForgotPasswordPage() {
             <p className="gx-auth-helper">
               Preview only — no email is actually sent yet. <Link href="/reset-password">See the reset screen →</Link>
             </p>
+            <button type="button" className="gx-auth-btn-ghost" disabled={resendCooldown > 0} onClick={handleSubmit}>
+              {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend"}
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="gx-auth-form">

@@ -17,9 +17,12 @@ export function AuthProvider({ children }) {
     refresh();
   }, [refresh]);
 
+  // Returns whether it worked, so a caller (the /signout screen) can tell
+  // the pilot it may have failed rather than assuming they're signed out.
   const signOut = useCallback(async () => {
-    await authService.signout();
-    setUser(null);
+    const result = await authService.signout();
+    if (result.ok) setUser(null);
+    return result.ok;
   }, []);
 
   const value = { user, loading: user === undefined, refresh, setUser, signOut };

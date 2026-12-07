@@ -289,7 +289,9 @@ section.profile-mastery {
 }
 .profile-stat-value {
   margin: 4px 0 0;
-  font-family: var(--display);
+  /* Not var(--display): Orbitron's "0" is a slashed glyph that reads as a
+     blank box at this size, which misreads a real "0" stat as broken. */
+  font-variant-numeric: tabular-nums;
   font-size: 26px;
   font-weight: 600;
   color: var(--ink);

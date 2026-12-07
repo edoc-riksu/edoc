@@ -9,6 +9,9 @@ import TextField from "../../components/auth/TextField";
 import PasswordField from "../../components/auth/PasswordField";
 import RateLimitButton from "../../components/auth/RateLimitButton";
 import NetworkBanner from "../../components/auth/NetworkBanner";
+import AuthTabs from "../../components/auth/AuthTabs";
+import Checkbox from "../../components/auth/Checkbox";
+import SpaceBackdrop from "../../components/space/SpaceBackdrop";
 
 const FIELD_IDS = { email: "signin-email", password: "signin-password" };
 
@@ -79,9 +82,10 @@ function SigninForm() {
 
   return (
     <div className="gx-auth-panel">
+      <AuthTabs active="signin" returnTo={searchParams.get("returnTo")} />
       <p className="gx-auth-brand">edoc</p>
-      <h1 className="gx-auth-title">Welcome back, pilot</h1>
-      <p className="gx-auth-sub">Your progress is right where you left it.</p>
+      <h1 className="gx-auth-title">Sign in, pilot</h1>
+      <p className="gx-auth-sub">Returning crew pick up where they left off. New here? Create an account below.</p>
 
       {networkError && <NetworkBanner onRetry={retry} />}
       {serverError && (
@@ -117,15 +121,9 @@ function SigninForm() {
         />
 
         <div className="gx-auth-row">
-          <label htmlFor="signin-remember" style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--ink-soft)" }}>
-            <input
-              id="signin-remember"
-              type="checkbox"
-              checked={values.remember}
-              onChange={(e) => setField("remember", e.target.checked)}
-            />
+          <Checkbox id="signin-remember" checked={values.remember} onChange={(e) => setField("remember", e.target.checked)}>
             Keep me signed in
-          </label>
+          </Checkbox>
           <Link href="/forgot-password">Forgot password?</Link>
         </div>
 
@@ -145,6 +143,7 @@ export default function SigninPage() {
   return (
     <AuthProvider>
       <div className="gx-auth">
+        <SpaceBackdrop />
         <Suspense fallback={null}>
           <SigninForm />
         </Suspense>
