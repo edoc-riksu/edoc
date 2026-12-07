@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import LandingScene from "../../art/LandingScene";
+import LandingScene3D from "../../art/LandingScene3D";
+import { webglAvailable } from "../../art/FlightScene3D";
 import Button from "../../ui/Button";
 import { severityFor } from "../../art/lander";
 import { setSoundEnabled, sfx } from "../../galaxy/audio";
@@ -31,6 +33,7 @@ export default function LandingScreen({ planetId, hull, next }) {
   const [beat, setBeat] = useState(0);
   const [soft, setSoft] = useState(false); // the system or the app asks for reduced motion: play the descent gently
   const [ready, setReady] = useState(false); // the scene is built and its clock is running
+  const [gl, setGl] = useState(null); // null until we know whether this browser can do WebGL
   const [leaving, setLeaving] = useState(false); // the screen is fading out on its way to the surface
   const left = useRef(false);
   const softRef = useRef(false);
@@ -42,6 +45,10 @@ export default function LandingScreen({ planetId, hull, next }) {
     setLeaving(true);
     setTimeout(() => router.replace(next), softRef.current ? 0 : FADE_MS);
   }, [router, next]);
+
+  useEffect(() => {
+    setGl(webglAvailable());
+  }, []);
 
   useEffect(() => {
     let motion = "full";
@@ -79,7 +86,8 @@ export default function LandingScreen({ planetId, hull, next }) {
   return (
     <div className={`ld ${leaving ? "is-leaving" : ""}`}>
       <div className="ld-stage">
-        <LandingScene severity={sev} duration={DURATION} soft={soft} onPick={() => {}} onReady={() => setReady(true)} />
+        {gl === true && <LandingScene3D severity={sev} duration={DURATION} touchdown={TOUCHDOWN[sev]} soft={soft} onReady={() => setReady(true)} onFail={() => setGl(false)} />}
+        {gl === false && <LandingScene severity={sev} duration={DURATION} soft={soft} onPick={() => {}} onReady={() => setReady(true)} />}
       </div>
       {ready && <div className="ld-bar" style={{ animationDuration: `${DURATION}s` }} aria-hidden="true" />}
       {!ready && <p className="ld-wait" aria-hidden="true">Preparing the descent</p>}

@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LandingScene from "./LandingScene";
+import LandingScene3D from "./LandingScene3D";
+import { webglAvailable } from "./FlightScene3D";
 import SurfaceScene from "./SurfaceScene";
 
 const NAMES = ["Smooth", "Rough", "Crash"];
@@ -11,6 +13,8 @@ export default function LandingLab({ sev = 0, at = null }) {
   const [severity, setSeverity] = useState(Math.min(2, Math.max(0, sev)));
   const [at_, setAt] = useState(at); // null = play
   const [run, setRun] = useState(0);
+  const [gl, setGl] = useState(null);
+  useEffect(() => setGl(webglAvailable()), []);
   return (
     <>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
@@ -28,8 +32,9 @@ export default function LandingLab({ sev = 0, at = null }) {
           <input type="range" min="0" max="1" step="0.005" value={at_ ?? 0} onChange={(e) => setAt(Number(e.target.value))} aria-label="Scrub the landing" />
         </label>
       </div>
-      <section aria-label="Landing scene" style={{ aspectRatio: "1376 / 768", position: "relative", borderRadius: 14, overflow: "hidden" }}>
-        <LandingScene key={`${severity}-${run}`} severity={severity} progress={at_ ?? undefined} />
+      <section aria-label="Landing scene" style={{ height: 0, paddingBottom: "55.8%", position: "relative", borderRadius: 14, overflow: "hidden" }}>
+        {gl === true && <LandingScene3D key={`${severity}-${run}`} severity={severity} progress={at_ ?? undefined} onFail={() => setGl(false)} />}
+        {gl === false && <LandingScene key={`${severity}-${run}`} severity={severity} progress={at_ ?? undefined} />}
       </section>
       <section aria-label="Surface scene" style={{ aspectRatio: "1376 / 768", position: "relative", borderRadius: 14, overflow: "hidden" }}>
         <SurfaceScene severity={severity} />
