@@ -183,25 +183,6 @@
   white-space: nowrap;
 }
 
-/* ---------- settings menu (a Panel hanging off the top bar) ---------- */
-
-.gx-menu {
-  position: absolute;
-  top: calc(100% - 4px);
-  right: clamp(14px, 2.6vw, 34px);
-  width: min(320px, calc(100vw - 28px));
-  display: grid;
-  gap: 12px;
-  animation: gx-pop 0.2s ease;
-}
-.gx-menu-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  color: var(--ink-soft);
-}
 @keyframes gx-pop {
   from {
     opacity: 0;

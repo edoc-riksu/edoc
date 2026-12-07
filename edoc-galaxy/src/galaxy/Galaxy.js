@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronRight, Rocket, Settings, Shirt, User, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Rocket, Shirt, User, Volume2, VolumeX, X } from "lucide-react";
 import { PLANETS, UNCHARTED, makeFrame, sampleRoute, ROUTE_D_MIN, ROUTE_D_MAX } from "./layout";
 import { Sky } from "./sky";
 import { ShipSystem } from "./ships";
@@ -14,7 +14,6 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
 import { continuePill, planetProgress } from "./continuePill";
 import Button from "../ui/Button";
 import Panel from "../ui/Panel";
-import Segmented from "../ui/Segmented";
 import TopBar from "../shell/TopBar";
 import "./galaxy.css";
 
@@ -26,7 +25,8 @@ const smooth = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 
-const DEFAULTS = { motion: "full", stars: "normal", ships: true, sound: true };
+// The map always runs at full motion, high star density and passing ships on. Only sound can be turned off (top bar).
+const DEFAULTS = { motion: "full", stars: "high", ships: true, sound: true };
 const DENSITY = { low: 0.5, normal: 1, high: 1.6 };
 
 function sparkle(ctx, x, y, r, t) {
@@ -106,7 +106,6 @@ export default function Galaxy() {
   const [flying, setFlying] = useState(false);
   const [arrived, setArrived] = useState(false);
   const [touched, setTouched] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [settings, setSettings] = useState(DEFAULTS);
   const [toast, setToast] = useState("");
   const toastTimer = useRef(0);
@@ -219,7 +218,6 @@ export default function Galaxy() {
       s.pendingFly = null;
       s.flying = true;
       setFlying(true);
-      setMenuOpen(false);
       sfx.launch();
       s.hero.launch(
         () => ({ x: s.px[index], y: s.py[index] }),
@@ -250,8 +248,8 @@ export default function Galaxy() {
     try {
       saved = JSON.parse(localStorage.getItem("edoc-galaxy-settings") || "null");
     } catch { }
-    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setSettings({ ...DEFAULTS, ...(reduce ? { motion: "reduced" } : {}), ...(saved || {}) });
+    // only the sound choice is remembered; motion, stars and ships are fixed (an old saved value must not undo that)
+    setSettings({ ...DEFAULTS, sound: saved?.sound !== false });
   }, []);
 
   useEffect(() => {
@@ -381,7 +379,6 @@ export default function Galaxy() {
           d.moved = true;
           root.classList.add("is-dragging");
           setTouched(true);
-          setMenuOpen(false);
         }
         if (d.moved) {
           const v = s.vec;
@@ -429,16 +426,12 @@ export default function Galaxy() {
       s.ripples.push({ x, y, t0: t });
       hero.spark(x, y, 12, 90);
       sfx.tick();
-      setMenuOpen(false);
     };
     root.addEventListener("click", onClick);
 
     const onKey = (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        return;
-      }
+      if (e.key === "Escape") return;
       if (s.flying || s.arrived) return;
       const next = ["ArrowDown", "ArrowRight", "PageDown"];
       const prev = ["ArrowUp", "ArrowLeft", "PageUp"];
@@ -464,7 +457,6 @@ export default function Galaxy() {
     window.addEventListener("keydown", onKey);
 
     const onDocDown = (e) => {
-      if (!e.target.closest?.(".gx-menu, .gx-settings-btn")) setMenuOpen(false);
       if (!e.target.closest?.(".gx-account-menu, .gx-account-btn")) setAccountMenuOpen(false);
     };
     window.addEventListener("pointerdown", onDocDown);
@@ -705,49 +697,6 @@ export default function Galaxy() {
       <TopBar
         section="GALAXY"
         data-nodrag
-        overlay={
-          menuOpen && (
-            <Panel size="sm" className="gx-menu" role="group" aria-label="Galaxy settings" data-nowheel>
-              <div className="gx-menu-row">
-                <span>Motion</span>
-                <Segmented
-                  label="Motion"
-                  value={settings.motion}
-                  onChange={(v) => update({ motion: v })}
-                  options={[
-                    { value: "full", label: "Full" },
-                    { value: "reduced", label: "Reduced" }
-                  ]}
-                />
-              </div>
-              <div className="gx-menu-row">
-                <span>Stars</span>
-                <Segmented
-                  label="Stars"
-                  value={settings.stars}
-                  onChange={(v) => update({ stars: v })}
-                  options={[
-                    { value: "low", label: "Low" },
-                    { value: "normal", label: "Normal" },
-                    { value: "high", label: "High" }
-                  ]}
-                />
-              </div>
-              <div className="gx-menu-row">
-                <span>Passing ships</span>
-                <Segmented
-                  label="Passing ships"
-                  value={settings.ships}
-                  onChange={(v) => update({ ships: v })}
-                  options={[
-                    { value: true, label: "On" },
-                    { value: false, label: "Off" }
-                  ]}
-                />
-              </div>
-            </Panel>
-          )
-        }
       >
         <Button
           variant="secondary"
@@ -759,15 +708,6 @@ export default function Galaxy() {
         />
         <Button variant="secondary" iconOnly icon={Shirt} aria-label="Open the Lobby" onClick={() => router.push("/hangar")} />
         <Button variant="secondary" iconOnly icon={Rocket} aria-label={`Fly to ${p.name || "selected world"}`} onClick={() => startFly(sel)} />
-        <Button
-          variant="secondary"
-          iconOnly
-          icon={Settings}
-          className="gx-settings-btn"
-          aria-label="Settings"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((v) => !v)}
-        />
         <Button
           variant="secondary"
           iconOnly
