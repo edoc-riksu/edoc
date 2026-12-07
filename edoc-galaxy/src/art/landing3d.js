@@ -18,13 +18,13 @@ import { fbm } from "./rng";
 import { TEAL, rng, smooth, clamp01, glowTexture, planetTexture, cloudTexture, ATMOSPHERE, buildRocket } from "./space3d";
 
 const SPHERE_R = 2400; // the planet under the pad, big enough that the horizon curves a little from orbit
-const SHIP_SCALE = 2.1;
-const FOOT = 3.44 * SHIP_SCALE; // how far below the ship's centre the foot pads sit when the legs are out
+export const SHIP_SCALE = 2.1;
+export const FOOT = 3.44 * SHIP_SCALE; // how far below the ship's centre the foot pads sit when the legs are out
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease3 = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 
 /* ---------- a small particle system with per-particle size and colour ---------- */
-class Particles {
+export class Particles {
   constructor(max, { additive = false, gravity = 0, drag = 0 } = {}) {
     this.max = max;
     this.gravity = gravity;

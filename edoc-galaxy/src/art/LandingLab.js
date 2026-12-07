@@ -5,6 +5,7 @@ import LandingScene from "./LandingScene";
 import LandingScene3D from "./LandingScene3D";
 import { webglAvailable } from "./FlightScene3D";
 import SurfaceScene from "./SurfaceScene";
+import SurfaceScene3D from "./SurfaceScene3D";
 
 const NAMES = ["Smooth", "Rough", "Crash"];
 
@@ -36,8 +37,9 @@ export default function LandingLab({ sev = 0, at = null }) {
         {gl === true && <LandingScene3D key={`${severity}-${run}`} severity={severity} progress={at_ ?? undefined} onFail={() => setGl(false)} />}
         {gl === false && <LandingScene key={`${severity}-${run}`} severity={severity} progress={at_ ?? undefined} />}
       </section>
-      <section aria-label="Surface scene" style={{ aspectRatio: "1376 / 768", position: "relative", borderRadius: 14, overflow: "hidden" }}>
-        <SurfaceScene severity={severity} />
+      <section aria-label="Surface scene" style={{ height: 0, paddingBottom: "55.8%", position: "relative", borderRadius: 14, overflow: "hidden" }}>
+        {gl === true && <SurfaceScene3D key={`s${severity}`} severity={severity} explorerUrl="/art/hangar/models/avatar-male.glb" onFail={() => setGl(false)} />}
+        {gl === false && <SurfaceScene severity={severity} />}
       </section>
     </>
   );
