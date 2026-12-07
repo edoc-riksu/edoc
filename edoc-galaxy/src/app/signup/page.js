@@ -11,6 +11,8 @@ import StrengthMeter from "../../components/auth/StrengthMeter";
 import ErrorSummary from "../../components/auth/ErrorSummary";
 import RateLimitButton from "../../components/auth/RateLimitButton";
 import NetworkBanner from "../../components/auth/NetworkBanner";
+import AuthTabs from "../../components/auth/AuthTabs";
+import SpaceBackdrop from "../../components/space/SpaceBackdrop";
 
 const FIELD_IDS = {
   invite: "signup-invite",
@@ -173,6 +175,7 @@ function SignupForm() {
 
   return (
     <div className="gx-auth-panel">
+      <AuthTabs active="signup" returnTo={searchParams.get("returnTo")} />
       <p className="gx-auth-brand">edoc</p>
       <h1 className="gx-auth-title">Your ship is ready, pilot</h1>
       <p className="gx-auth-sub">Create an account to start your journey.</p>
@@ -300,6 +303,7 @@ export default function SignupPage() {
   return (
     <AuthProvider>
       <div className="gx-auth">
+        <SpaceBackdrop />
         <Suspense fallback={null}>
           <SignupForm />
         </Suspense>

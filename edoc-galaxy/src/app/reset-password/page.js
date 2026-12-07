@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import PasswordField from "../../components/auth/PasswordField";
 import StrengthMeter from "../../components/auth/StrengthMeter";
 import { AUTH_MESSAGES } from "../../lib/authValidation";
+import SpaceBackdrop from "../../components/space/SpaceBackdrop";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -28,6 +29,21 @@ function ResetPasswordForm() {
   useEffect(() => {
     if (done) confirmationRef.current?.focus();
   }, [done]);
+
+  // No real backend issues these tokens yet (see the "preview only" note
+  // below), so "expired" is a convention for previewing this state: a link
+  // opened with ?token=expired, same as a real expired or already-used one.
+  if (token === "expired") {
+    return (
+      <div role="status">
+        <p className="gx-auth-sub">This link has expired.</p>
+        <p className="gx-auth-helper">Reset links only work once and go stale after a while — request a new one.</p>
+        <p className="gx-auth-foot">
+          <Link href="/forgot-password">Get a new link →</Link>
+        </p>
+      </div>
+    );
+  }
 
   if (done) {
     return (
@@ -66,6 +82,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <div className="gx-auth">
+      <SpaceBackdrop />
       <div className="gx-auth-panel">
         <p className="gx-auth-brand">edoc</p>
         <h1 className="gx-auth-title">Choose a new password</h1>

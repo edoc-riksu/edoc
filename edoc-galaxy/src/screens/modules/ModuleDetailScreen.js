@@ -171,8 +171,8 @@ function ModuleDetailGate({ planetId, planetName, slug }) {
               )}
               {mod.locked && (
                 <p className="ml-locked-note">
-                  <Lock size={13} aria-hidden="true" /> Shown as locked until the module before it is finished — every encounter here is
-                  still playable right now.
+                  <Lock size={13} aria-hidden="true" /> Marked locked until you finish the module before it — practice is never locked,
+                  though, so you're free to jump in early.
                 </p>
               )}
               <div className="ml-progress">

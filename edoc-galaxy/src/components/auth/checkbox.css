@@ -1,0 +1,47 @@
+.gx-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.gx-check-input {
+  position: absolute;
+  opacity: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.gx-check-box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--glass-edge);
+  background: var(--night);
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.gx-check-input:checked + .gx-check-box {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.gx-check-input:checked + .gx-check-box::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--night);
+  border-bottom: 2px solid var(--night);
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.gx-check-input:focus-visible + .gx-check-box {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}

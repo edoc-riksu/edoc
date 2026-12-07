@@ -84,9 +84,8 @@ function pilotSince(createdAt) {
 }
 
 export default function ProfileScreen() {
-  const { user, setUser, signOut } = useAuth();
+  const { user, setUser } = useAuth();
   const router = useRouter();
-  const [signingOut, setSigningOut] = useState(false);
   const fileInputRef = useRef(null);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState("");
@@ -215,14 +214,13 @@ export default function ProfileScreen() {
   };
 
   const handleSignOutClick = () => {
-    if (signingOut) return;
     setConfirmExit(true);
   };
 
-  const confirmSignOut = async () => {
-    setSigningOut(true);
-    await signOut();
-    router.push("/signin");
+  // The actual sign-out call happens on /signout itself (it can then show
+  // "we couldn't sign you out" and retry, rather than assuming success here).
+  const confirmSignOut = () => {
+    router.push(`/signout?as=${encodeURIComponent(user.callsign)}`);
   };
 
   return (
@@ -240,7 +238,7 @@ export default function ProfileScreen() {
           />
           <Button variant="secondary" iconOnly icon={Shirt} href="/hangar" aria-label="Open the Lobby" />
           <Button variant="secondary" iconOnly icon={Rocket} href="/" aria-label="Back to the galaxy" />
-          <Button variant="secondary" iconOnly icon={LogOut} aria-label="Sign out" disabled={signingOut} onClick={handleSignOutClick} />
+          <Button variant="secondary" iconOnly icon={LogOut} aria-label="Sign out" onClick={handleSignOutClick} />
         </>
       }
     >
@@ -387,7 +385,7 @@ export default function ProfileScreen() {
           )}
         </Panel>
       </div>
-      {confirmExit && <ExitDialog onStay={() => setConfirmExit(false)} onExit={confirmSignOut} exiting={signingOut} />}
+      {confirmExit && <ExitDialog onStay={() => setConfirmExit(false)} onExit={confirmSignOut} />}
     </AppShell>
   );
 }
