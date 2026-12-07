@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Play } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import FlightScene from "../../art/FlightScene";
 import FlightScene3D, { webglAvailable } from "../../art/FlightScene3D";
 import Button from "../../ui/Button";
@@ -15,15 +15,13 @@ const DURATION = 7.5; // seconds for the whole journey
 /**
  * "Setting course for Python…": a rocket flies toward the planet in 3D (the flat canvas flight if WebGL is missing) while three short captions go by.
  * Esc, Enter or Skip goes straight to the approach screen. Click the scene or press Space for the next caption.
- * With reduced motion on (the system setting, or Settings on the galaxy map) it shows one still picture and waits:
- * "Play the flight" runs it anyway because the person chose to, "Continue" goes straight on.
+ * The flight always plays: it is the point of the screen. With reduced motion on it only drops the camera shake.
  */
 export default function CourseScreen({ planetId, captions, next }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [calmPref, setCalmPref] = useState(null); // null until the settings are read; true when motion is reduced
-  const [opted, setOpted] = useState(false); // chose to play the flight despite reduced motion
-  const reduced = calmPref === true && !opted;
+  const [soft, setSoft] = useState(false); // reduced motion is on: play the flight without the camera shake
+  const [ready, setReady] = useState(false);
   const [gl, setGl] = useState(null); // null until we know whether this browser can do WebGL
   const left = useRef(false);
 
@@ -45,19 +43,19 @@ export default function CourseScreen({ planetId, captions, next }) {
       setSoundEnabled(s.sound);
       motion = s.motion;
     } catch {}
-    setCalmPref(motion === "reduced" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    setSoft(motion === "reduced" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    setReady(true);
     sfx.launch();
   }, []);
 
-  // the captions and the hand-off run on a timer, once motion is allowed
+  // the captions and the hand-off run on a timer
   useEffect(() => {
-    if (calmPref === null || reduced) return undefined;
-    setStep(0);
+    if (!ready) return undefined;
     const per = (DURATION * 1000) / captions.length;
     const timers = captions.map((_, i) => (i === 0 ? null : setTimeout(() => { sfx.tick(); setStep(i); }, per * i))).filter(Boolean);
     timers.push(setTimeout(go, DURATION * 1000));
     return () => timers.forEach(clearTimeout);
-  }, [calmPref, reduced, captions, go]);
+  }, [ready, captions, go]);
 
   const advance = useCallback(() => {
     if (step >= captions.length - 1) go();
@@ -82,8 +80,8 @@ export default function CourseScreen({ planetId, captions, next }) {
   return (
     <div className={`cs${gl ? " cs--3d" : ""}`}>
       <div className="cs-stage">
-        {gl === true && <FlightScene3D duration={DURATION} calm={reduced} onPick={advance} onFail={() => setGl(false)} />}
-        {gl === false && <FlightScene duration={DURATION} calm={reduced} onPick={advance} />}
+        {gl === true && <FlightScene3D duration={DURATION} soft={soft} onPick={advance} onFail={() => setGl(false)} />}
+        {gl === false && <FlightScene duration={DURATION} onPick={advance} />}
         <div className="cs-caption" role="status" aria-live="polite">
           <p key={step}>{captions[step]}</p>
         </div>
@@ -93,15 +91,9 @@ export default function CourseScreen({ planetId, captions, next }) {
           <li key={c} className={i === step ? "is-on" : i < step ? "is-done" : ""} />
         ))}
       </ol>
-      {reduced && (
-        <Button variant="primary" className="cs-play" onClick={() => setOpted(true)}>
-          <Play size={16} aria-hidden="true" />
-          Play the flight
-        </Button>
-      )}
-      <Button variant="secondary" className="cs-skip" onClick={go} aria-label={reduced ? "Continue" : "Skip, to the approach"}>
-        {reduced ? "Continue" : "Skip"}
-        {!reduced && <kbd>Esc</kbd>}
+      <Button variant="secondary" className="cs-skip" onClick={go} aria-label="Skip, to the approach">
+        Skip
+        <kbd>Esc</kbd>
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </div>

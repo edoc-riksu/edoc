@@ -2,16 +2,15 @@
  * The "Setting course" flight in real 3D: a rocket leaves the dark, banks past a drifting rock field and closes on
  * Planet Python. Everything is built in code (primitives, canvas textures, one small shader), no model or image files.
  *
- *   const flight = createFlight3D(canvas, { duration: 7.5, calm: false });
+ *   const flight = createFlight3D(canvas, { duration: 7.5, soft: false });
  *   flight.resize(); flight.dispose();
  *
- * `calm` (reduced motion) paints one still frame and never starts a loop.
+ * `soft` (reduced motion is on) keeps the flight but drops the camera shake.
  * Time runs from the moment this is called, so the first frame is t = 0.
  */
 import * as THREE from "three";
 
 const TEAL = 0x5eead4;
-const STILL = 0.5; // where in the flight the reduced-motion still is taken
 
 function rng(seed) {
   let s = seed >>> 0;
@@ -228,7 +227,7 @@ function buildRocks(curve, r) {
   return rocks;
 }
 
-export function createFlight3D(canvas, { duration = 7.5, calm = false } = {}) {
+export function createFlight3D(canvas, { duration = 7.5, soft = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.setClearColor(0x050a14, 1);
@@ -357,7 +356,7 @@ export function createFlight3D(canvas, { duration = 7.5, calm = false } = {}) {
       .addScaledVector(fwd, -(8.5 + wide * 7))
       .addScaledVector(side, (3.2 - 7.5 * wide + Math.sin(p * 3) * 0.6) * (tall ? 0.3 : 1))
       .addScaledVector(upV, 2.4 + wide * 3.2);
-    if (!calm) {
+    if (!soft) {
       const sh = 0.05 * (1 - p);
       camera.position.x += Math.sin(t * 43) * sh;
       camera.position.y += Math.sin(t * 37 + 1) * sh;
@@ -379,7 +378,7 @@ export function createFlight3D(canvas, { duration = 7.5, calm = false } = {}) {
     });
 
     // trail: drop a puff at the nozzle every frame, fade by age
-    if (!calm) {
+    {
       rocket.updateMatrixWorld(true);
       nozzleWorld.set(0, -2.7, 0);
       rocket.userData.flame.parent.localToWorld(nozzleWorld);
@@ -408,25 +407,21 @@ export function createFlight3D(canvas, { duration = 7.5, calm = false } = {}) {
     camera.updateProjectionMatrix();
   }
   resize();
-  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { resize(); if (calm) frame(duration * STILL, 0); }) : null;
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { resize(); }) : null;
   ro?.observe(canvas.parentElement || canvas);
 
   let raf = 0;
   let dead = false;
   const t0 = performance.now();
-  if (calm) {
-    frame(duration * STILL, 0);
-  } else {
-    const loop = (now) => {
-      if (dead) return;
-      const t = Math.min(duration + 1, (now - t0) / 1000);
-      const dt = Math.min(0.05, Math.max(0, t - lastT));
-      lastT = t;
-      frame(t, dt);
-      raf = requestAnimationFrame(loop);
-    };
+  const loop = (now) => {
+    if (dead) return;
+    const t = Math.min(duration + 1, (now - t0) / 1000);
+    const dt = Math.min(0.05, Math.max(0, t - lastT));
+    lastT = t;
+    frame(t, dt);
     raf = requestAnimationFrame(loop);
-  }
+  };
+  raf = requestAnimationFrame(loop);
 
   function dispose() {
     dead = true;
