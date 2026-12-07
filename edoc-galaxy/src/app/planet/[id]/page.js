@@ -3,6 +3,7 @@ import AppShell from "../../../shell/AppShell";
 import Panel from "../../../ui/Panel";
 import Button from "../../../ui/Button";
 import { PLANETS } from "../../../galaxy/layout";
+import CourseScreen from "../../../screens/course/CourseScreen";
 import { summarizeApproach } from "../../../lib/server/approachData";
 
 const named = PLANETS.filter((p) => p.name);
@@ -29,17 +30,15 @@ export default async function PlanetPage({ params }) {
   const p = PLANETS[index];
   const approach = await summarizeApproach(id);
 
+  // A planet with an approach opens straight into the flight toward it; only an unopened planet shows the card.
+  if (approach) return <CourseScreen planetId={id} captions={approach.course} next={`/planet/${id}/modules`} />;
+
   return (
     <AppShell section={p.name.toUpperCase()}>
       <Panel as="section" tone="teal" size="lg" className="shell-card" eyebrow={`Planet ${index + 1}`} title={p.name}>
-        <p className="t-body">
-          {approach
-            ? `${approach.moduleTitle ? `${approach.moduleTitle}: ` : ""}${approach.count} ${approach.count === 1 ? "obstacle" : "obstacles"} on the way in. Clear them, then land.`
-            : `${p.name} is still uncharted.`}
-        </p>
+        <p className="t-body">{p.name} is still uncharted.</p>
         <div className="shell-actions">
-          {approach && <Button href={`/planet/${id}/course`}>Begin approach</Button>}
-          {!approach && <p className="t-small t-muted">The approach to {p.name} is not open yet. Its obstacles are still being written.</p>}
+          <p className="t-small t-muted">The approach to {p.name} is not open yet. Its obstacles are still being written.</p>
           <Button variant="secondary" href="/">Back to the galaxy</Button>
         </div>
       </Panel>

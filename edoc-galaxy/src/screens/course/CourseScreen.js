@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import FlightScene from "../../art/FlightScene";
+import FlightScene3D, { webglAvailable } from "../../art/FlightScene3D";
 import Button from "../../ui/Button";
 import { setSoundEnabled, sfx } from "../../galaxy/audio";
 import "./course.css";
@@ -12,14 +13,16 @@ const SETTINGS_KEY = "edoc-galaxy-settings";
 const DURATION = 7.5; // seconds for the whole journey
 
 /**
- * "Setting course for Python…": the ship flies toward the planet while three short captions go by.
+ * "Setting course for Python…": a rocket flies toward the planet in 3D (the flat canvas flight if WebGL is missing) while three short captions go by.
  * Esc, Enter or Skip goes straight to the approach screen. Click the scene or press Space for the next caption.
- * With reduced motion on it shows one still picture and waits for you to continue.
+ * The flight always plays: it is the point of the screen. With reduced motion on it only drops the camera shake.
  */
 export default function CourseScreen({ planetId, captions, next }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [reduced, setReduced] = useState(false);
+  const [soft, setSoft] = useState(false); // reduced motion is on: play the flight without the camera shake
+  const [ready, setReady] = useState(false);
+  const [gl, setGl] = useState(null); // null until we know whether this browser can do WebGL
   const left = useRef(false);
 
   const go = useCallback(() => {
@@ -27,6 +30,10 @@ export default function CourseScreen({ planetId, captions, next }) {
     left.current = true;
     router.replace(next);
   }, [router, next]);
+
+  useEffect(() => {
+    setGl(webglAvailable());
+  }, []);
 
   // sound follows the galaxy settings; on by default
   useEffect(() => {
@@ -36,15 +43,19 @@ export default function CourseScreen({ planetId, captions, next }) {
       setSoundEnabled(s.sound);
       motion = s.motion;
     } catch {}
-    const calm = motion === "reduced" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    setReduced(calm);
+    setSoft(motion === "reduced" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+    setReady(true);
     sfx.launch();
-    if (calm) return undefined;
+  }, []);
+
+  // the captions and the hand-off run on a timer
+  useEffect(() => {
+    if (!ready) return undefined;
     const per = (DURATION * 1000) / captions.length;
     const timers = captions.map((_, i) => (i === 0 ? null : setTimeout(() => { sfx.tick(); setStep(i); }, per * i))).filter(Boolean);
     timers.push(setTimeout(go, DURATION * 1000));
     return () => timers.forEach(clearTimeout);
-  }, [captions, go]);
+  }, [ready, captions, go]);
 
   const advance = useCallback(() => {
     if (step >= captions.length - 1) go();
@@ -67,9 +78,10 @@ export default function CourseScreen({ planetId, captions, next }) {
   }, [go, advance]);
 
   return (
-    <div className="cs">
+    <div className={`cs${gl ? " cs--3d" : ""}`}>
       <div className="cs-stage">
-        <FlightScene duration={DURATION} calm={reduced} onPick={advance} />
+        {gl === true && <FlightScene3D duration={DURATION} soft={soft} onPick={advance} onFail={() => setGl(false)} />}
+        {gl === false && <FlightScene duration={DURATION} onPick={advance} />}
         <div className="cs-caption" role="status" aria-live="polite">
           <p key={step}>{captions[step]}</p>
         </div>
@@ -79,9 +91,9 @@ export default function CourseScreen({ planetId, captions, next }) {
           <li key={c} className={i === step ? "is-on" : i < step ? "is-done" : ""} />
         ))}
       </ol>
-      <Button variant="secondary" className="cs-skip" onClick={go} aria-label={reduced ? "Continue" : "Skip, to the approach"}>
-        {reduced ? "Continue" : "Skip"}
-        {!reduced && <kbd>Esc</kbd>}
+      <Button variant="secondary" className="cs-skip" onClick={go} aria-label="Skip, to the approach">
+        Skip
+        <kbd>Esc</kbd>
         <ChevronRight size={16} aria-hidden="true" />
       </Button>
     </div>
