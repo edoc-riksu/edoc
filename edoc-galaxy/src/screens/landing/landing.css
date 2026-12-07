@@ -16,6 +16,14 @@
 .ld-stage canvas {
   display: block;
 }
+.ld3d {
+  position: absolute;
+  inset: 0;
+}
+.ld3d canvas {
+  width: 100%;
+  height: 100%;
+}
 .ld-wait {
   position: absolute;
   left: 0;
