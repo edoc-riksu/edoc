@@ -7,7 +7,7 @@
 //
 // --env        the APP_ENV the site should report (default production)
 // --open       sign-up is expected to be open (default: invite-only)
-// --min-encounters N   how many encounters the index must hold (default 40)
+// --min-encounters N   how many encounters the index must hold (default 100)
 // --execution  also check the judging service and submit py-001's sample answer once
 // --bypass T   Vercel "Protection Bypass for Automation" secret, to check a
 //              preview deployment that is behind Vercel's login
@@ -27,7 +27,7 @@ const args = Object.fromEntries(
 );
 
 if (!args.url || args.url === true) {
-  console.error("Usage: node scripts/release-check.mjs --url <site> [--execution <url>] [--env production] [--open] [--min-encounters 40] [--every N]");
+  console.error("Usage: node scripts/release-check.mjs --url <site> [--execution <url>] [--env production] [--open] [--min-encounters 100] [--every N]");
   process.exit(2);
 }
 
@@ -38,7 +38,7 @@ const options = {
   expect: {
     env: typeof args.env === "string" ? args.env : "production",
     inviteOnly: !args.open,
-    minEncounters: args["min-encounters"] ? Number(args["min-encounters"]) : 40
+    minEncounters: args["min-encounters"] ? Number(args["min-encounters"]) : 100
   }
 };
 
