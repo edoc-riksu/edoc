@@ -15,8 +15,9 @@ const SLOW_MS = 3000;
 export const DEFAULT_EXPECT = {
   env: "production",
   inviteOnly: true,
-  // The plan's Day 60 goal: one planet with 40+ encounters.
-  minEncounters: 40
+  // The plan's Day 60 goal was 40+; main has 100 (10 modules of 10) since
+  // the errors module (#132), so anything less means a stale or partial seed.
+  minEncounters: 100
 };
 
 // py-001 (Sum of Two Integers), the same smoke test as DEPLOYMENT.md section 10.

@@ -8,8 +8,8 @@ const html = "<!DOCTYPE html><html><body>edoc</body></html>";
 function fakeSite(overrides = {}) {
   const routes = {
     "GET /api/health": [200, { status: "ok", env: "production", checks: { env: "ok", database: "ok" }, databaseMs: 40 }],
-    "GET /api/planets": [200, { planets: [{ planetId: "python", moduleCount: 5 }] }],
-    "GET /api/modules?planet=python": [200, { modules: [10, 10, 10, 10, 8].map((n, i) => ({ slug: `m${i}`, encounterCount: n })) }],
+    "GET /api/planets": [200, { planets: [{ planetId: "python", moduleCount: 10 }] }],
+    "GET /api/modules?planet=python": [200, { modules: [10, 10, 10, 10, 10, 10, 10, 10, 10, 10].map((n, i) => ({ slug: `m${i}`, encounterCount: n })) }],
     "GET /api/encounters/py-001": [200, { encounter: { id: "py-001" } }],
     "GET /": [200, html],
     "GET /signin": [200, html],
@@ -48,6 +48,15 @@ describe("runReleaseCheck", () => {
     expect(results.filter((r) => r.status !== "pass")).toEqual([]);
     expect(overall(results)).toBe("pass");
     expect(results.length).toBe(13);
+  });
+
+  it("fails a seed that is missing the last encounters (98 of 100)", async () => {
+    const site = fakeSite({
+      "GET /api/modules?planet=python": [200, { modules: [10, 10, 10, 10, 10, 10, 10, 10, 10, 8].map((n, i) => ({ slug: `m${i}`, encounterCount: n })) }]
+    });
+    const r = byName(await run(site)).content;
+    expect(r.status).toBe("fail");
+    expect(r.detail).toMatch(/98 encounters in 10 module.*expected 100\+/);
   });
 
   it("fails a stale seed (staging on 27 November: 3 encounters in 1 module)", async () => {

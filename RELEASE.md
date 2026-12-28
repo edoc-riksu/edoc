@@ -92,7 +92,7 @@ node scripts/release-check.mjs --url https://<production site> --execution https
 | Check | Fails when | Usual fix |
 | --- | --- | --- |
 | health | not 200, wrong `APP_ENV`, database check failing | env vars (Day 50), DEPLOYMENT.md sections 6 and 7 |
-| planets, content | no python planet, or fewer than 40 encounters indexed | run `node scripts/seed.mjs` against that database |
+| planets, content | no python planet, or fewer than 100 encounters indexed | run `node scripts/seed.mjs` against that database |
 | encounter read, pages | any of them errors | read the Vercel function logs |
 | signed-out guard | `/api/auth/me` isn't 401 without a session | `AUTH_SECRET` or a sign-in bug |
 | invite gate | gate missing or off, or a made-up invite isn't refused | merge #117, `INVITE_ONLY` |
