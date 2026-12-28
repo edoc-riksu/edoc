@@ -27,7 +27,7 @@ Temporary SSH rules are named `TEMP-...` and must be deleted after use. Piston (
 - **Alerts:** processing rules `quiet-edoc-nightly` (11:55 PM to 9:30 AM IST) and `quiet-edoc-weekend` (Saturday, Sunday) mute the VM-unavailable email during planned downtime. Unplanned downtime in working hours still emails.
 
 ## Sizing (14-day measurement, 2026-12-28)
-CPU averaged 0.8% (busiest hour 40%). At least 3.1 GB of 3.9 GB memory was free (the stack uses under 0.8 GB). `Standard_B1ms` (1 vCPU, 2 GB) would fit and costs about half; see the report for the trade-off.
+CPU averaged 0.8% (busiest hour 40%). At least 3.1 GB of 3.9 GB memory was free (the stack uses under 0.8 GB). `Standard_B1ms` (1 vCPU, 2 GB) would fit and costs about half, but on 2026-12-28 it was unavailable in Central India (capacity restriction). `Standard_B2als_v2` (2 vCPU, 4 GB, about 45% cheaper) needs a quota of 2 cores in family `standardBasv2Family`, which is currently 0. Decision: stay on `Standard_B2s`; retry B1ms or request the quota later.
 
 ## Deploying
 See [`docs/staging-runbook.md`](../docs/staging-runbook.md) and DEPLOYMENT.md section 10.
