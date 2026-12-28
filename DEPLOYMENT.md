@@ -100,7 +100,7 @@ Still open: practice **Run** goes from the browser straight to the execution ser
 
 The Python service that runs and judges a player's code. It is **not** deployed by Vercel: it needs Docker, and Piston (the sandbox it runs code in) needs a privileged container, which Vercel and most app platforms don't allow. It runs on its own small server; the Vercel site calls it over HTTPS.
 
-**Host: a single Linux VPS running Docker** (Hetzner, DigitalOcean or similar). *Proposed by Backend 1, to be confirmed with Backend 2; replace this line with the final choice, the monthly cost and who owns the account.* Suggested size to start: 2 vCPU and 2 GB RAM or more, Ubuntu LTS. Re-check after the load test on plan Day 25.
+**Host: a single Azure VM (`vm-edoc-staging`, Central India) running Docker.** Facts and costs are in `infra/staging.md`, and the repeatable deploy steps are in `docs/staging-runbook.md`. Suggested size to start: 2 vCPU and 2 GB RAM or more, Ubuntu LTS. Re-check after the load test on plan Day 25.
 
 ```
 Browser / Vercel  --HTTPS-->  Caddy  -->  backend (FastAPI)  -->  Piston (sandbox)
